@@ -1,14 +1,13 @@
 package com.posapp.view;
 
 import com.posapp.AppContext;
-import com.posapp.view.panels.POSPanel;
 import com.posapp.view.panels.InventoryPanel;
+import com.posapp.view.panels.POSPanel;
 import com.posapp.view.panels.ReportsPanel;
-
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import javax.swing.*;
 
 /**
  * Main Frame - The primary window of the POS system.
@@ -95,7 +94,7 @@ public class MainFrame extends JFrame {
         
         // ===== TABBED PANE =====
         tabbedPane = new JTabbedPane();
-        tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tabbedPane.setFont(new Font("Work Sans", Font.BOLD, 14));
         tabbedPane.setBackground(CAFE_CREAM);
         tabbedPane.setForeground(CAFE_BROWN);
         
@@ -134,7 +133,7 @@ public class MainFrame extends JFrame {
         
         // ===== FILE MENU =====
         JMenu fileMenu = new JMenu("File");
-        fileMenu.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        fileMenu.setFont(new Font("Work Sans", Font.PLAIN, 13));
         
         JMenuItem logoutItem = new JMenuItem("🚪 Logout");
         logoutItem.addActionListener(e -> handleLogout());
@@ -150,7 +149,7 @@ public class MainFrame extends JFrame {
         
         // ===== VIEW MENU =====
         JMenu viewMenu = new JMenu("View");
-        viewMenu.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        viewMenu.setFont(new Font("Work Sans", Font.PLAIN, 13));
         
         JMenuItem posTabItem = new JMenuItem("🛒 POS Screen");
         posTabItem.addActionListener(e -> tabbedPane.setSelectedIndex(0));
@@ -170,7 +169,7 @@ public class MainFrame extends JFrame {
         
         // ===== HELP MENU =====
         JMenu helpMenu = new JMenu("Help");
-        helpMenu.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        helpMenu.setFont(new Font("Work Sans", Font.PLAIN, 13));
         
         JMenuItem aboutItem = new JMenuItem("ℹ️ About");
         aboutItem.addActionListener(e -> showAboutDialog());
@@ -195,11 +194,11 @@ public class MainFrame extends JFrame {
         
         userLabel = new JLabel("👤 " + context.getCurrentUserName());
         userLabel.setForeground(Color.WHITE);
-        userLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        userLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         
         roleLabel = new JLabel("🔑 " + (context.isAdmin() ? "Administrator" : "Cashier"));
         roleLabel.setForeground(Color.WHITE);
-        roleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        roleLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         
         leftPanel.add(userLabel);
         leftPanel.add(roleLabel);
@@ -210,7 +209,7 @@ public class MainFrame extends JFrame {
         
         dateLabel = new JLabel("📅 " + java.time.LocalDate.now().toString());
         dateLabel.setForeground(Color.WHITE);
-        dateLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        dateLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         
         rightPanel.add(dateLabel);
         

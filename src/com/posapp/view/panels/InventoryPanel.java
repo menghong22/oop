@@ -2,17 +2,14 @@ package com.posapp.view.panels;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.ProductTableModel;
 import com.posapp.view.dialogs.AddProductDialog;
 import com.posapp.view.dialogs.EditProductDialog;
-
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
-import java.awt.*;
-import java.util.List;
 
 /**
  * Inventory Panel - Product management screen.
@@ -81,7 +78,7 @@ public class InventoryPanel extends JPanel {
         
         // ===== TITLE =====
         JLabel titleLabel = new JLabel("📦 Inventory Management");
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        titleLabel.setFont(new Font("Work Sans", Font.BOLD, 20));
         titleLabel.setForeground(CAFE_BROWN);
         toolbar.add(titleLabel, BorderLayout.NORTH);
         
@@ -90,35 +87,35 @@ public class InventoryPanel extends JPanel {
         buttonPanel.setBackground(Color.WHITE);
         
         addButton = new JButton("➕ Add Product");
-        addButton.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        addButton.setFont(new Font("Work Sans", Font.BOLD, 13));
         addButton.setBackground(CAFE_GREEN);
         addButton.setForeground(Color.WHITE);
         addButton.setFocusPainted(false);
         addButton.addActionListener(e -> openAddProductDialog());
         
         editButton = new JButton("✏️ Edit");
-        editButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        editButton.setFont(new Font("Work Sans", Font.PLAIN, 13));
         editButton.setBackground(CAFE_BROWN);
         editButton.setForeground(Color.WHITE);
         editButton.setFocusPainted(false);
         editButton.addActionListener(e -> openEditProductDialog());
         
         toggleButton = new JButton("🔄 Toggle Active");
-        toggleButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        toggleButton.setFont(new Font("Work Sans", Font.PLAIN, 13));
         toggleButton.setBackground(CAFE_ORANGE);
         toggleButton.setForeground(Color.WHITE);
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
         
         restockButton = new JButton("📦 Restock");
-        restockButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        restockButton.setFont(new Font("Work Sans", Font.PLAIN, 13));
         restockButton.setBackground(CAFE_BROWN);
         restockButton.setForeground(Color.WHITE);
         restockButton.setFocusPainted(false);
         restockButton.addActionListener(e -> restockProduct());
         
         refreshButton = new JButton("🔄 Refresh");
-        refreshButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        refreshButton.setFont(new Font("Work Sans", Font.PLAIN, 13));
         refreshButton.addActionListener(e -> refreshProductList());
         
         buttonPanel.add(addButton);
@@ -132,7 +129,7 @@ public class InventoryPanel extends JPanel {
         searchPanel.setBackground(Color.WHITE);
         
         searchField = new JTextField();
-        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        searchField.setFont(new Font("Work Sans", Font.PLAIN, 14));
         searchField.setPreferredSize(new Dimension(200, 35));
         searchField.putClientProperty("JTextField.placeholderText", "🔍 Search products...");
         searchField.addActionListener(e -> searchProducts());
@@ -160,10 +157,10 @@ public class InventoryPanel extends JPanel {
     private JScrollPane createProductTable() {
         tableModel = new ProductTableModel();
         productTable = new JTable(tableModel);
-        productTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        productTable.setFont(new Font("Work Sans", Font.PLAIN, 13));
         productTable.setRowHeight(30);
         productTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        productTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        productTable.getTableHeader().setFont(new Font("Work Sans", Font.BOLD, 12));
         productTable.getTableHeader().setBackground(CAFE_BROWN);
         productTable.getTableHeader().setForeground(Color.WHITE);
         
@@ -191,7 +188,7 @@ public class InventoryPanel extends JPanel {
             "Product List",
             TitledBorder.LEFT,
             TitledBorder.TOP,
-            new Font("Segoe UI", Font.BOLD, 13),
+            new Font("Work Sans", Font.BOLD, 13),
             CAFE_BROWN
         ));
         
@@ -207,11 +204,11 @@ public class InventoryPanel extends JPanel {
         statusBar.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         
         statusLabel = new JLabel("Ready");
-        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        statusLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         statusLabel.setForeground(Color.GRAY);
         
         lowStockAlertLabel = new JLabel("");
-        lowStockAlertLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lowStockAlertLabel.setFont(new Font("Work Sans", Font.BOLD, 12));
         lowStockAlertLabel.setForeground(CAFE_RED);
         
         statusBar.add(statusLabel, BorderLayout.WEST);

@@ -4,15 +4,12 @@ import com.posapp.AppContext;
 import com.posapp.model.Sale;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
-
+import java.awt.*;
+import java.text.SimpleDateFormat;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
-import java.awt.*;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Reports Panel - Sales analytics and reporting.
@@ -65,12 +62,12 @@ public class ReportsPanel extends JPanel {
         header.setBackground(Color.WHITE);
         
         JLabel titleLabel = new JLabel("📊 Sales Reports & Analytics");
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        titleLabel.setFont(new Font("Work Sans", Font.BOLD, 20));
         titleLabel.setForeground(CAFE_BROWN);
         header.add(titleLabel, BorderLayout.WEST);
         
         JButton refreshButton = new JButton("🔄 Refresh");
-        refreshButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        refreshButton.setFont(new Font("Work Sans", Font.PLAIN, 13));
         refreshButton.addActionListener(e -> refreshReports());
         header.add(refreshButton, BorderLayout.EAST);
         
@@ -97,11 +94,11 @@ public class ReportsPanel extends JPanel {
         
         JLabel titleLabel = new JLabel(title, JLabel.CENTER);
         titleLabel.setForeground(Color.WHITE);
-        titleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        titleLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         
         JLabel valueLabel = new JLabel(value, JLabel.CENTER);
         valueLabel.setForeground(Color.WHITE);
-        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        valueLabel.setFont(new Font("Work Sans", Font.BOLD, 22));
         
         card.add(titleLabel);
         card.add(valueLabel);
@@ -127,7 +124,7 @@ public class ReportsPanel extends JPanel {
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
             "Recent Transactions",
             TitledBorder.LEFT, TitledBorder.TOP,
-            new Font("Segoe UI", Font.BOLD, 13), CAFE_BROWN));
+            new Font("Work Sans", Font.BOLD, 13), CAFE_BROWN));
         
         String[] columns = {"Invoice", "Time", "Items", "Total", "Payment"};
         salesTableModel = new javax.swing.table.DefaultTableModel(columns, 0) {
@@ -136,9 +133,9 @@ public class ReportsPanel extends JPanel {
         };
         
         recentSalesTable = new JTable(salesTableModel);
-        recentSalesTable.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        recentSalesTable.setFont(new Font("Work Sans", Font.PLAIN, 12));
         recentSalesTable.setRowHeight(25);
-        recentSalesTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 11));
+        recentSalesTable.getTableHeader().setFont(new Font("Work Sans", Font.BOLD, 11));
         
         JScrollPane scrollPane = new JScrollPane(recentSalesTable);
         panel.add(scrollPane, BorderLayout.CENTER);
@@ -153,7 +150,7 @@ public class ReportsPanel extends JPanel {
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
             "Popular Products",
             TitledBorder.LEFT, TitledBorder.TOP,
-            new Font("Segoe UI", Font.BOLD, 13), CAFE_BROWN));
+            new Font("Work Sans", Font.BOLD, 13), CAFE_BROWN));
         
         String[] columns = {"Rank", "Product", "Qty Sold", "Revenue"};
         popularTableModel = new javax.swing.table.DefaultTableModel(columns, 0) {
@@ -162,9 +159,9 @@ public class ReportsPanel extends JPanel {
         };
         
         popularTable = new JTable(popularTableModel);
-        popularTable.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        popularTable.setFont(new Font("Work Sans", Font.PLAIN, 12));
         popularTable.setRowHeight(25);
-        popularTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 11));
+        popularTable.getTableHeader().setFont(new Font("Work Sans", Font.BOLD, 11));
         
         JScrollPane scrollPane = new JScrollPane(popularTable);
         panel.add(scrollPane, BorderLayout.CENTER);

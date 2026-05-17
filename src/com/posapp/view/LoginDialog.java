@@ -49,13 +49,12 @@ public class LoginDialog extends JDialog {
     private User loggedInUser = null;
     
     // Café branding colors
-    private static final Color CAFE_BROWN = new Color(101, 67, 33);    // Dark brown
-    private static final Color CAFE_CREAM = new Color(255, 248, 244);  // Warm cream
-    private static final Color CAFE_ACCENT = new Color(184, 134, 11);  // Golden accent
+    private static final Color BACKGROUND_COLOR = new Color(255, 248, 244);  // for background
     private static final Color INPUT_BACKGROUND = new Color(250, 242, 238);  //text field background
     private static final Color RED_FADED = new Color(255, 218, 214);    //red background for error state
     private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
     private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
+    private static final Color BROWN = new Color(51, 33, 13);     //brown for titles and buttons
     
     /**
      * Constructor - Creates the login dialog.
@@ -64,14 +63,14 @@ public class LoginDialog extends JDialog {
      * @param context The application context with AuthController
      */
     public LoginDialog(JFrame parent, AppContext context) {
-        super(parent, "☕ Café POS System - Login", true); // true = modal (blocks other windows)
+        super(parent, "☕ Café POS System - Log in", true); // true = modal (blocks other windows)
         this.context = context;
         
         // Build the UI
         initComponents();
         
         // Configure the dialog
-        setResizable(false);
+        setResizable(true);
         pack();                       // Size to fit content
         setLocationRelativeTo(null);  // Center on screen
         setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -81,22 +80,22 @@ public class LoginDialog extends JDialog {
      * Creates and arranges all UI components.
      */
     private void initComponents() {
-        // ===== MAIN PANEL =====
+        // main panel
         JPanel mainPanel = new JPanel(new BorderLayout(20, 20));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
-        mainPanel.setBackground(CAFE_CREAM);
+        mainPanel.setBackground(BACKGROUND_COLOR);
         
         // ===== HEADER =====
         JPanel headerPanel = new JPanel(new GridLayout(2, 1));
-        headerPanel.setBackground(CAFE_CREAM);
+        headerPanel.setBackground(BACKGROUND_COLOR);
         
         JLabel titleLabel = new JLabel("☕ Café POS System", JLabel.CENTER);
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        titleLabel.setForeground(CAFE_BROWN);
+        titleLabel.setFont(new Font("Work Sans", Font.BOLD, 24));
+        titleLabel.setForeground(BROWN);
         
-        JLabel subtitleLabel = new JLabel("Please sign in to continue", JLabel.CENTER);
-        subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        subtitleLabel.setForeground(Color.GRAY);
+        JLabel subtitleLabel = new JLabel("Sign in to continue", JLabel.CENTER);
+        subtitleLabel.setFont(new Font("Work Sans", Font.PLAIN, 14));
+        subtitleLabel.setForeground(GRAY_TEXT);
         
         headerPanel.add(titleLabel);
         headerPanel.add(subtitleLabel);
@@ -104,7 +103,7 @@ public class LoginDialog extends JDialog {
         
         // ===== FORM PANEL =====
         JPanel formPanel = new JPanel(new GridBagLayout());
-        formPanel.setBackground(CAFE_CREAM);
+        formPanel.setBackground(BACKGROUND_COLOR);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(8, 5, 8, 5);
@@ -112,7 +111,7 @@ public class LoginDialog extends JDialog {
         // Username label
         JLabel usernameLabel = new JLabel("Username:");
         usernameLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
-        usernameLabel.setForeground(CAFE_BROWN);
+        usernameLabel.setForeground(GRAY_TEXT);
         gbc.gridx = 0; gbc.gridy = 0;
         formPanel.add(usernameLabel, gbc);
         
@@ -126,7 +125,7 @@ public class LoginDialog extends JDialog {
         // Password label
         JLabel passwordLabel = new JLabel("Password:");
         passwordLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
-        passwordLabel.setForeground(CAFE_BROWN);
+        passwordLabel.setForeground(GRAY_TEXT);
         gbc.gridx = 0; gbc.gridy = 1;
         formPanel.add(passwordLabel, gbc);
         
@@ -141,12 +140,12 @@ public class LoginDialog extends JDialog {
         
         // ===== BUTTON PANEL =====
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        buttonPanel.setBackground(CAFE_CREAM);
+        buttonPanel.setBackground(BACKGROUND_COLOR);
         
         // Login button
         loginButton = new JButton("🔐 Login");
         loginButton.setFont(new Font("Work Sans", Font.BOLD, 14));
-        loginButton.setBackground(CAFE_BROWN);
+        loginButton.setBackground(BROWN);
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
         loginButton.setPreferredSize(new Dimension(120, 40));
@@ -166,11 +165,11 @@ public class LoginDialog extends JDialog {
         
         // ===== STATUS PANEL =====
         JPanel statusPanel = new JPanel(new BorderLayout());
-        statusPanel.setBackground(CAFE_CREAM);
+        statusPanel.setBackground(BACKGROUND_COLOR);
         
         statusLabel = new JLabel(" ", JLabel.CENTER);
         statusLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
-        statusLabel.setForeground(Color.RED);
+        statusLabel.setForeground(RED_HIGHLIGHT);
         
         loadingBar = new JProgressBar();
         loadingBar.setIndeterminate(true);
@@ -181,7 +180,7 @@ public class LoginDialog extends JDialog {
         
         // ===== ASSEMBLE =====
         JPanel southPanel = new JPanel(new BorderLayout());
-        southPanel.setBackground(CAFE_CREAM);
+        southPanel.setBackground(BACKGROUND_COLOR);
         southPanel.add(buttonPanel, BorderLayout.NORTH);
         southPanel.add(statusPanel, BorderLayout.SOUTH);
         
