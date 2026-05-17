@@ -49,9 +49,16 @@ public class MainFrame extends JFrame {
     private JLabel roleLabel;
     private JLabel dateLabel;
     
-    // Café colors
-    private static final Color CAFE_BROWN = new Color(101, 67, 33);
-    private static final Color CAFE_CREAM = new Color(255, 248, 231);
+    // Variables for colors
+    private static final Color BACKGROUND_1 = new Color(255, 248, 244);  // for background
+    private static final Color BACKGROUND_2 = new Color(185, 196, 185);       // for buttons and titles
+    private static final Color INPUT_BACKGROUND = new Color(250, 242, 238);  //text field background
+    private static final Color RED_FADED = new Color(255, 218, 214, 20);    //red background for error state
+    private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
+    private static final Color GREEN_HIGHLIGHT = new Color(107, 142, 35);  //green for success messages
+    private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
+    private static final Color DARK_BROWN = new Color(51, 33, 13);     //brown for titles and buttons
+
     
     /**
      * Constructor - Builds the main application window.
@@ -95,8 +102,8 @@ public class MainFrame extends JFrame {
         // ===== TABBED PANE =====
         tabbedPane = new JTabbedPane();
         tabbedPane.setFont(new Font("Work Sans", Font.BOLD, 14));
-        tabbedPane.setBackground(CAFE_CREAM);
-        tabbedPane.setForeground(CAFE_BROWN);
+        tabbedPane.setBackground(BACKGROUND_1);
+        tabbedPane.setForeground(DARK_BROWN);
         
         // Create the panels (we'll build these next)
         posPanel = new POSPanel(context);
@@ -186,11 +193,11 @@ public class MainFrame extends JFrame {
     private JPanel createStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
         statusBar.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 15));
-        statusBar.setBackground(CAFE_BROWN);
+        statusBar.setBackground(DARK_BROWN);
         
         // Left side: user info
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
-        leftPanel.setBackground(CAFE_BROWN);
+        leftPanel.setBackground(DARK_BROWN);
         
         userLabel = new JLabel("👤 " + context.getCurrentUserName());
         userLabel.setForeground(Color.WHITE);
@@ -205,7 +212,7 @@ public class MainFrame extends JFrame {
         
         // Right side: date/time
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
-        rightPanel.setBackground(CAFE_BROWN);
+        rightPanel.setBackground(DARK_BROWN);
         
         dateLabel = new JLabel("📅 " + java.time.LocalDate.now().toString());
         dateLabel.setForeground(Color.WHITE);
