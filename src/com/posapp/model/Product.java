@@ -1,9 +1,8 @@
 package com.posapp.model;
 
+import com.posapp.util.CurrencyUtil;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-
-import com.posapp.util.CurrencyUtil;
 
 /**
  * Represents one product in the inventory.
@@ -162,5 +161,15 @@ public class Product {
     @Override
     public String toString() {
         return name + " - " + CurrencyUtil.format(price) + " (" + stock + " in stock)";
+    }
+
+    public String getImagePath() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getImagePath'");
+    }
+
+    public void setImagePath(String string) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setImagePath'");
     }
 }
