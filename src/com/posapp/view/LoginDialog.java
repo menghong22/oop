@@ -1,14 +1,12 @@
 package com.posapp.view;
 
 import com.posapp.AppContext;
-import com.posapp.controller.AuthController.AuthException;
 import com.posapp.model.User;
 import com.posapp.util.SwingWorkerUtil;
-
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import javax.swing.*;
 
 /**
  * Login Dialog - The authentication screen.
@@ -52,8 +50,12 @@ public class LoginDialog extends JDialog {
     
     // Café branding colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);    // Dark brown
-    private static final Color CAFE_CREAM = new Color(255, 248, 231);  // Warm cream
+    private static final Color CAFE_CREAM = new Color(255, 248, 244);  // Warm cream
     private static final Color CAFE_ACCENT = new Color(184, 134, 11);  // Golden accent
+    private static final Color INPUT_BACKGROUND = new Color(250, 242, 238);  //text field background
+    private static final Color RED_FADED = new Color(255, 218, 214);    //red background for error state
+    private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
+    private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
     
     /**
      * Constructor - Creates the login dialog.
@@ -109,28 +111,28 @@ public class LoginDialog extends JDialog {
         
         // Username label
         JLabel usernameLabel = new JLabel("Username:");
-        usernameLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        usernameLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
         usernameLabel.setForeground(CAFE_BROWN);
         gbc.gridx = 0; gbc.gridy = 0;
         formPanel.add(usernameLabel, gbc);
         
         // Username field
         usernameField = new JTextField(20);
-        usernameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        usernameField.setFont(new Font("Work Sans", Font.PLAIN, 14));
         usernameField.setPreferredSize(new Dimension(250, 35));
         gbc.gridx = 1; gbc.gridy = 0;
         formPanel.add(usernameField, gbc);
         
         // Password label
         JLabel passwordLabel = new JLabel("Password:");
-        passwordLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        passwordLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
         passwordLabel.setForeground(CAFE_BROWN);
         gbc.gridx = 0; gbc.gridy = 1;
         formPanel.add(passwordLabel, gbc);
         
         // Password field
         passwordField = new JPasswordField(20);
-        passwordField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        passwordField.setFont(new Font("Work Sans", Font.PLAIN, 14));
         passwordField.setPreferredSize(new Dimension(250, 35));
         gbc.gridx = 1; gbc.gridy = 1;
         formPanel.add(passwordField, gbc);
@@ -143,7 +145,7 @@ public class LoginDialog extends JDialog {
         
         // Login button
         loginButton = new JButton("🔐 Login");
-        loginButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        loginButton.setFont(new Font("Work Sans", Font.BOLD, 14));
         loginButton.setBackground(CAFE_BROWN);
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
@@ -152,7 +154,7 @@ public class LoginDialog extends JDialog {
         
         // Cancel button
         cancelButton = new JButton("❌ Cancel");
-        cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        cancelButton.setFont(new Font("Work Sans", Font.PLAIN, 14));
         cancelButton.setBackground(Color.LIGHT_GRAY);
         cancelButton.setForeground(Color.BLACK);
         cancelButton.setFocusPainted(false);
@@ -167,7 +169,7 @@ public class LoginDialog extends JDialog {
         statusPanel.setBackground(CAFE_CREAM);
         
         statusLabel = new JLabel(" ", JLabel.CENTER);
-        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        statusLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         statusLabel.setForeground(Color.RED);
         
         loadingBar = new JProgressBar();
