@@ -3,37 +3,144 @@ package com.posapp.dao.impl;
 import com.posapp.dao.ProductDAO;
 import com.posapp.model.Product;
 
-import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * PostgreSQL implementation of ProductDAO.
- * Contains ALL SQL queries for the 'products' table.
+ * 
+ * WHY THIS EXISTS:
+ * Handles all product-related database operations for the café menu.
+ * Products are the items that appear on the POS screen for baristas to sell.
+ * 
+ * KEY FEATURES:
+ * - Search by name (for the POS search box)
+ * - Filter by category (Cold Drinks, Hot Drinks, Frappe, Soda)
+ * - Stock management (low stock alerts, inventory updates)
+ * - Optimistic locking (version field prevents concurrent update conflicts)
+ * 
+ * DATABASE: Supabase PostgreSQL
+ * 
+ * @author POS Team
  */
 public class PostgresProductDAO implements ProductDAO {
-
-    private final DataSource dataSource;
-
-    public PostgresProductDAO(DataSource dataSource) {
-        this.dataSource = dataSource;
+    
+    private static final String DB_URL = System.getenv("DB_URL");
+    private static final String DB_USER = System.getenv("DB_USER");
+    private static final String DB_PASS = System.getenv("DB_PASS");
+    
+    private Connection getConnection() throws SQLException {
+        if (DB_URL == null || DB_USER == null || DB_PASS == null) {
+            throw new SQLException(
+                "❌ Database environment variables not set!\n" +
+                "Please set DB_URL, DB_USER, and DB_PASS."
+            );
+        }
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
     }
-
+    
+    @Override
+    public Optional<Product> findById(Integer id) {
+        String sql = "SELECT * FROM products WHERE id = ?";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, id);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRowToProduct(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error finding product by ID: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return Optional.empty();
+    }
+    
+    @Override
+    public Optional<Product> findByBarcode(String barcode) {
+        String sql = "SELECT * FROM products WHERE barcode = ?";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, barcode);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRowToProduct(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error finding product by barcode: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return Optional.empty();
+    }
+    
+    @Override
+    public List<Product> findAll() {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products ORDER BY name";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                products.add(mapRowToProduct(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error finding all products: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return products;
+    }
+    
+    @Override
+    public List<Product> findActive() {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products WHERE is_active = true ORDER BY name";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                products.add(mapRowToProduct(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("Error finding active products: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return products;
+    }
+    
     @Override
     public List<Product> searchByName(String keyword) {
+        List<Product> products = new ArrayList<>();
+        // ILIKE = case-insensitive search in PostgreSQL
+        // %keyword% = contains the keyword anywhere in the name
         String sql = "SELECT * FROM products " +
                      "WHERE name ILIKE ? AND is_active = true " +
                      "ORDER BY name";
-
-        List<Product> products = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
+        
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+            
+            // Add % wildcards around the keyword for partial matching
             stmt.setString(1, "%" + keyword + "%");
-
+            
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     products.add(mapRowToProduct(rs));
@@ -41,63 +148,24 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error searching products: " + e.getMessage());
+            e.printStackTrace();
         }
+        
         return products;
     }
-
+    
     @Override
-    public Product findById(int id) {
-        String sql = "SELECT * FROM products WHERE id = ?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapRowToProduct(rs);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error finding product by id: " + e.getMessage());
-        }
-        return null;
-    }
-
-    @Override
-    public Product findByBarcode(String barcode) {
-        String sql = "SELECT * FROM products WHERE barcode = ?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, barcode);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapRowToProduct(rs);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error finding product by barcode: " + e.getMessage());
-        }
-        return null;
-    }
-
-    @Override
-    public List<Product> findByCategory(int categoryId) {
+    public List<Product> findByCategory(Integer categoryId) {
+        List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products " +
                      "WHERE category_id = ? AND is_active = true " +
                      "ORDER BY name";
-
-        List<Product> products = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
+        
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+            
             stmt.setInt(1, categoryId);
-
+            
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     products.add(mapRowToProduct(rs));
@@ -105,148 +173,229 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding products by category: " + e.getMessage());
+            e.printStackTrace();
         }
+        
         return products;
     }
-
-    @Override
-    public List<Product> findAll() {
-        String sql = "SELECT * FROM products WHERE is_active = true ORDER BY name";
-
-        List<Product> products = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                products.add(mapRowToProduct(rs));
-            }
-        } catch (SQLException e) {
-            System.err.println("Error finding all products: " + e.getMessage());
-        }
-        return products;
-    }
-
+    
     @Override
     public List<Product> findLowStock() {
+        List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products " +
                      "WHERE stock <= min_stock AND is_active = true " +
                      "ORDER BY stock ASC";
-
-        List<Product> products = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
+        
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
-
+            
             while (rs.next()) {
                 products.add(mapRowToProduct(rs));
             }
         } catch (SQLException e) {
             System.err.println("Error finding low stock products: " + e.getMessage());
+            e.printStackTrace();
         }
+        
         return products;
     }
-
+    
     @Override
-    public boolean save(Product product) {
-        if (product.getId() == 0) {
-            return insert(product);
-        } else {
-            return update(product);
-        }
-    }
-
-    @Override
-    public boolean delete(int id) {
-        String sql = "UPDATE products SET is_active = false WHERE id = ?";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
+    public List<Product> findOutOfStock() {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products " +
+                     "WHERE stock = 0 AND is_active = true " +
+                     "ORDER BY name";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            while (rs.next()) {
+                products.add(mapRowToProduct(rs));
+            }
         } catch (SQLException e) {
-            System.err.println("Error deleting product: " + e.getMessage());
-            return false;
+            System.err.println("Error finding out of stock products: " + e.getMessage());
+            e.printStackTrace();
         }
+        
+        return products;
     }
-
+    
     @Override
-    public boolean updateStock(int productId, int quantityChange) {
-        String sql = "UPDATE products SET stock = stock + ? " +
-                     "WHERE id = ? AND stock + ? >= 0";
-
-        try (Connection conn = dataSource.getConnection();
+    public Product save(Product product) {
+        String sql = "INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+        
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, quantityChange);
-            stmt.setInt(2, productId);
-            stmt.setInt(3, quantityChange);
-
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Error updating stock: " + e.getMessage());
-            return false;
-        }
-    }
-
-    // ── Private Helpers ─────────────────────────────────────────
-
-    private boolean insert(Product product) {
-        String sql = "INSERT INTO products (name, barcode, price, cost, stock, " +
-                     "min_stock, category_id, is_active, image_path) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+            
             stmt.setString(1, product.getName());
             stmt.setString(2, product.getBarcode());
             stmt.setBigDecimal(3, product.getPrice());
-            stmt.setBigDecimal(4, product.getCost() != null ? product.getCost() : BigDecimal.ZERO);
+            stmt.setBigDecimal(4, product.getCost());
             stmt.setInt(5, product.getStock());
             stmt.setInt(6, product.getMinStock());
-            stmt.setInt(7, product.getCategoryId());
-            stmt.setBoolean(8, product.isActive());
-            stmt.setString(9, product.getImagePath());
-
-            return stmt.executeUpdate() > 0;
+            
+            if (product.getCategoryId() != null) {
+                stmt.setInt(7, product.getCategoryId());
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    product.setId(rs.getInt("id"));
+                }
+            }
+            
+            System.out.println("✅ Product saved: " + product.getName());
+            return product;
+            
         } catch (SQLException e) {
-            System.err.println("Error inserting product: " + e.getMessage());
-            return false;
+            System.err.println("Error saving product: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Failed to save product", e);
         }
     }
-
-    private boolean update(Product product) {
-        String sql = "UPDATE products SET name = ?, barcode = ?, price = ?, " +
-                     "cost = ?, stock = ?, min_stock = ?, category_id = ?, " +
-                     "is_active = ?, image_path = ? " +
+    
+    @Override
+    public void update(Product product) {
+        // Optimistic locking: version must match, and we increment it
+        String sql = "UPDATE products SET name=?, barcode=?, price=?, cost=?, " +
+                     "stock=?, min_stock=?, category_id=?, is_active=?, " +
+                     "version = version + 1, updated_at = CURRENT_TIMESTAMP " +
                      "WHERE id = ? AND version = ?";
-
-        try (Connection conn = dataSource.getConnection();
+        
+        try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+            
             stmt.setString(1, product.getName());
             stmt.setString(2, product.getBarcode());
             stmt.setBigDecimal(3, product.getPrice());
-            stmt.setBigDecimal(4, product.getCost() != null ? product.getCost() : BigDecimal.ZERO);
+            stmt.setBigDecimal(4, product.getCost());
             stmt.setInt(5, product.getStock());
             stmt.setInt(6, product.getMinStock());
-            stmt.setInt(7, product.getCategoryId());
+            
+            if (product.getCategoryId() != null) {
+                stmt.setInt(7, product.getCategoryId());
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
+            
             stmt.setBoolean(8, product.isActive());
-            stmt.setString(9, product.getImagePath());
-            stmt.setInt(10, product.getId());
-            stmt.setInt(11, product.getVersion());
-
-            return stmt.executeUpdate() > 0;
+            stmt.setInt(9, product.getId());
+            stmt.setInt(10, product.getVersion());  // Optimistic locking check
+            
+            int rowsUpdated = stmt.executeUpdate();
+            
+            if (rowsUpdated == 0) {
+                throw new SQLException(
+                    "⚠️ Update conflict! Product was modified by another user. " +
+                    "Please refresh and try again. (Product: " + product.getName() + ")"
+                );
+            }
+            
+            System.out.println("✅ Product updated: " + product.getName());
+            
         } catch (SQLException e) {
             System.err.println("Error updating product: " + e.getMessage());
-            return false;
+            e.printStackTrace();
+            throw new RuntimeException("Failed to update product", e);
         }
     }
-
+    
+    @Override
+    public void updateStock(Integer productId, int newStock) {
+        String sql = "UPDATE products SET stock=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, newStock);
+            stmt.setInt(2, productId);
+            stmt.executeUpdate();
+            
+            System.out.println("✅ Stock updated for product ID " + productId + ": " + newStock);
+            
+        } catch (SQLException e) {
+            System.err.println("Error updating stock: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void deactivate(Integer productId) {
+        String sql = "UPDATE products SET is_active=false WHERE id=?";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, productId);
+            stmt.executeUpdate();
+            System.out.println("✅ Product deactivated: " + productId);
+            
+        } catch (SQLException e) {
+            System.err.println("Error deactivating product: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void activate(Integer productId) {
+        String sql = "UPDATE products SET is_active=true WHERE id=?";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, productId);
+            stmt.executeUpdate();
+            System.out.println("✅ Product activated: " + productId);
+            
+        } catch (SQLException e) {
+            System.err.println("Error activating product: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public int countActive() {
+        String sql = "SELECT COUNT(*) FROM products WHERE is_active = true";
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error counting active products: " + e.getMessage());
+        }
+        
+        return 0;
+    }
+    
+    @Override
+    public BigDecimal getInventoryValue() {
+        String sql = "SELECT COALESCE(SUM(cost * stock), 0) FROM products WHERE is_active = true";
+        // COALESCE returns 0 if SUM is NULL (no products)
+        
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getBigDecimal(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error getting inventory value: " + e.getMessage());
+        }
+        
+        return BigDecimal.ZERO;
+    }
+    
     /**
      * Maps a database row to a Product object.
      */
@@ -259,12 +408,16 @@ public class PostgresProductDAO implements ProductDAO {
         product.setCost(rs.getBigDecimal("cost"));
         product.setStock(rs.getInt("stock"));
         product.setMinStock(rs.getInt("min_stock"));
-        product.setCategoryId(rs.getInt("category_id"));
+        
+        int categoryId = rs.getInt("category_id");
+        if (!rs.wasNull()) {
+            product.setCategoryId(categoryId);
+        }
+        
         product.setActive(rs.getBoolean("is_active"));
         product.setVersion(rs.getInt("version"));
         product.setCreatedAt(rs.getTimestamp("created_at"));
         product.setUpdatedAt(rs.getTimestamp("updated_at"));
-        product.setImagePath(rs.getString("image_path"));
         return product;
     }
 }
