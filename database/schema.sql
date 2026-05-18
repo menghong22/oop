@@ -153,8 +153,8 @@ ORDER BY sale_date DESC;
 
 -- Users (password: admin123 and cash123)
 INSERT INTO users (username, password_hash, full_name, role) VALUES
-('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Administrator', 'admin'),
-('cashier', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Cashier User', 'cashier');
+('admin', '$2a$10$TC95FyQswqyVVJU9AqolZudCjBe5c8yIGZ7BOjwW6M/ZrU/0ivSjO', 'Administrator', 'admin'),
+('cashier', '$2a$10$22kzCyM1PTAGxC74VYVOxeDAf9mes7udUra5lfRXo42hNLMLMwCW6', 'Cashier User', 'cashier');
 
 -- Categories
 INSERT INTO categories (name, description) VALUES
