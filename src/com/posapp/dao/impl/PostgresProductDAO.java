@@ -2,51 +2,30 @@ package com.posapp.dao.impl;
 
 import com.posapp.dao.ProductDAO;
 import com.posapp.model.Product;
-
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.sql.DataSource;
 
 /**
  * PostgreSQL implementation of ProductDAO.
- * 
- * WHY THIS EXISTS:
- * Handles all product-related database operations for the café menu.
- * Products are the items that appear on the POS screen for baristas to sell.
- * 
- * KEY FEATURES:
- * - Search by name (for the POS search box)
- * - Filter by category (Cold Drinks, Hot Drinks, Frappe, Soda)
- * - Stock management (low stock alerts, inventory updates)
- * - Optimistic locking (version field prevents concurrent update conflicts)
- * 
- * DATABASE: Supabase PostgreSQL
- * 
- * @author POS Team
+ * Uses HikariCP connection pool from AppContext.
  */
 public class PostgresProductDAO implements ProductDAO {
     
-    private static final String DB_URL = System.getenv("DB_URL");
-    private static final String DB_USER = System.getenv("DB_USER");
-    private static final String DB_PASS = System.getenv("DB_PASS");
+    private final DataSource dataSource;
     
-    private Connection getConnection() throws SQLException {
-        if (DB_URL == null || DB_USER == null || DB_PASS == null) {
-            throw new SQLException(
-                "❌ Database environment variables not set!\n" +
-                "Please set DB_URL, DB_USER, and DB_PASS."
-            );
-        }
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+    public PostgresProductDAO(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
     
     @Override
     public Optional<Product> findById(Integer id) {
         String sql = "SELECT * FROM products WHERE id = ?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, id);
@@ -58,9 +37,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding product by ID: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return Optional.empty();
     }
     
@@ -68,7 +45,7 @@ public class PostgresProductDAO implements ProductDAO {
     public Optional<Product> findByBarcode(String barcode) {
         String sql = "SELECT * FROM products WHERE barcode = ?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, barcode);
@@ -80,9 +57,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding product by barcode: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return Optional.empty();
     }
     
@@ -91,7 +66,7 @@ public class PostgresProductDAO implements ProductDAO {
         List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products ORDER BY name";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -100,9 +75,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding all products: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
@@ -111,7 +84,7 @@ public class PostgresProductDAO implements ProductDAO {
         List<Product> products = new ArrayList<>();
         String sql = "SELECT * FROM products WHERE is_active = true ORDER BY name";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -120,25 +93,20 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding active products: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
     @Override
     public List<Product> searchByName(String keyword) {
         List<Product> products = new ArrayList<>();
-        // ILIKE = case-insensitive search in PostgreSQL
-        // %keyword% = contains the keyword anywhere in the name
         String sql = "SELECT * FROM products " +
                      "WHERE name ILIKE ? AND is_active = true " +
                      "ORDER BY name";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            // Add % wildcards around the keyword for partial matching
             stmt.setString(1, "%" + keyword + "%");
             
             try (ResultSet rs = stmt.executeQuery()) {
@@ -148,9 +116,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error searching products: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
@@ -161,7 +127,7 @@ public class PostgresProductDAO implements ProductDAO {
                      "WHERE category_id = ? AND is_active = true " +
                      "ORDER BY name";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, categoryId);
@@ -173,9 +139,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding products by category: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
@@ -186,7 +150,7 @@ public class PostgresProductDAO implements ProductDAO {
                      "WHERE stock <= min_stock AND is_active = true " +
                      "ORDER BY stock ASC";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -195,9 +159,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding low stock products: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
@@ -208,7 +170,7 @@ public class PostgresProductDAO implements ProductDAO {
                      "WHERE stock = 0 AND is_active = true " +
                      "ORDER BY name";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -217,9 +179,7 @@ public class PostgresProductDAO implements ProductDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding out of stock products: " + e.getMessage());
-            e.printStackTrace();
         }
-        
         return products;
     }
     
@@ -228,7 +188,7 @@ public class PostgresProductDAO implements ProductDAO {
         String sql = "INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, product.getName());
@@ -255,20 +215,18 @@ public class PostgresProductDAO implements ProductDAO {
             
         } catch (SQLException e) {
             System.err.println("Error saving product: " + e.getMessage());
-            e.printStackTrace();
             throw new RuntimeException("Failed to save product", e);
         }
     }
     
     @Override
     public void update(Product product) {
-        // Optimistic locking: version must match, and we increment it
         String sql = "UPDATE products SET name=?, barcode=?, price=?, cost=?, " +
                      "stock=?, min_stock=?, category_id=?, is_active=?, " +
                      "version = version + 1, updated_at = CURRENT_TIMESTAMP " +
                      "WHERE id = ? AND version = ?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, product.getName());
@@ -286,14 +244,13 @@ public class PostgresProductDAO implements ProductDAO {
             
             stmt.setBoolean(8, product.isActive());
             stmt.setInt(9, product.getId());
-            stmt.setInt(10, product.getVersion());  // Optimistic locking check
+            stmt.setInt(10, product.getVersion());
             
             int rowsUpdated = stmt.executeUpdate();
             
             if (rowsUpdated == 0) {
                 throw new SQLException(
-                    "⚠️ Update conflict! Product was modified by another user. " +
-                    "Please refresh and try again. (Product: " + product.getName() + ")"
+                    "Update conflict! Product was modified by another user."
                 );
             }
             
@@ -301,8 +258,6 @@ public class PostgresProductDAO implements ProductDAO {
             
         } catch (SQLException e) {
             System.err.println("Error updating product: " + e.getMessage());
-            e.printStackTrace();
-            throw new RuntimeException("Failed to update product", e);
         }
     }
     
@@ -310,18 +265,15 @@ public class PostgresProductDAO implements ProductDAO {
     public void updateStock(Integer productId, int newStock) {
         String sql = "UPDATE products SET stock=?, updated_at=CURRENT_TIMESTAMP WHERE id=?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, newStock);
             stmt.setInt(2, productId);
             stmt.executeUpdate();
             
-            System.out.println("✅ Stock updated for product ID " + productId + ": " + newStock);
-            
         } catch (SQLException e) {
             System.err.println("Error updating stock: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     
@@ -329,16 +281,14 @@ public class PostgresProductDAO implements ProductDAO {
     public void deactivate(Integer productId) {
         String sql = "UPDATE products SET is_active=false WHERE id=?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, productId);
             stmt.executeUpdate();
-            System.out.println("✅ Product deactivated: " + productId);
             
         } catch (SQLException e) {
             System.err.println("Error deactivating product: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     
@@ -346,16 +296,14 @@ public class PostgresProductDAO implements ProductDAO {
     public void activate(Integer productId) {
         String sql = "UPDATE products SET is_active=true WHERE id=?";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, productId);
             stmt.executeUpdate();
-            System.out.println("✅ Product activated: " + productId);
             
         } catch (SQLException e) {
             System.err.println("Error activating product: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     
@@ -363,7 +311,7 @@ public class PostgresProductDAO implements ProductDAO {
     public int countActive() {
         String sql = "SELECT COUNT(*) FROM products WHERE is_active = true";
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -373,16 +321,14 @@ public class PostgresProductDAO implements ProductDAO {
         } catch (SQLException e) {
             System.err.println("Error counting active products: " + e.getMessage());
         }
-        
         return 0;
     }
     
     @Override
     public BigDecimal getInventoryValue() {
         String sql = "SELECT COALESCE(SUM(cost * stock), 0) FROM products WHERE is_active = true";
-        // COALESCE returns 0 if SUM is NULL (no products)
         
-        try (Connection conn = getConnection();
+        try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -392,13 +338,9 @@ public class PostgresProductDAO implements ProductDAO {
         } catch (SQLException e) {
             System.err.println("Error getting inventory value: " + e.getMessage());
         }
-        
         return BigDecimal.ZERO;
     }
     
-    /**
-     * Maps a database row to a Product object.
-     */
     private Product mapRowToProduct(ResultSet rs) throws SQLException {
         Product product = new Product();
         product.setId(rs.getInt("id"));

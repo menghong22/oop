@@ -1,9 +1,7 @@
 package com.posapp.dao;
 
 import com.posapp.model.Sale;
-import com.posapp.model.SaleItem;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;

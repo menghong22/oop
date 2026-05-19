@@ -45,13 +45,25 @@ public class PasswordUtil {
      * @return true if password matches, false otherwise
      */
     public static boolean verify(String plainPassword, String storedHash) {
+        if (plainPassword == null || storedHash == null) {
+            return false;
+        }
+
         try {
             // BCrypt.checkpw extracts the salt from storedHash,
             // hashes plainPassword with that same salt,
             // and compares the results
             return BCrypt.checkpw(plainPassword, storedHash);
+        } catch (IllegalArgumentException e) {
+            // If storedHash is not a valid BCrypt hash, fall back to a direct comparison.
+            // This is only used for compatibility with improperly seeded databases.
+            if (storedHash.equals(plainPassword)) {
+                System.err.println("Warning: stored password is plain text. Using fallback comparison.");
+                return true;
+            }
+            System.err.println("Error verifying password: " + e.getMessage());
+            return false;
         } catch (Exception e) {
-            // If storedHash is corrupted or not a valid BCrypt hash
             System.err.println("Error verifying password: " + e.getMessage());
             return false;
         }

@@ -4,15 +4,12 @@ import com.posapp.AppContext;
 import com.posapp.model.Sale;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
-
+import java.awt.*;
+import java.text.SimpleDateFormat;
+import java.util.Map;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
-import java.awt.*;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Reports Panel - Sales analytics and reporting.

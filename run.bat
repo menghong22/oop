@@ -31,7 +31,10 @@ if %errorlevel% neq 0 (
 )
 
 echo    Compilation successful!
-echo.
+
+:: Copy icon resources into runtime classpath
+if exist "src\icons" xcopy /E /I /Y "src\icons" "bin\icons\" >nul
+
 echo [3/3] Starting Cafe POS System...
 echo ============================================
 echo.

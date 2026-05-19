@@ -71,7 +71,11 @@ fi
 echo "      Compilation successful!"
 echo ""
 
-# Run
+# Copy icon resources into runtime classpath
+mkdir -p bin/icons
+cp -r src/icons/* bin/icons/
+
+echo "# Run"
 echo "[3/3] Starting Café POS System..."
 echo "============================================"
 echo ""

@@ -10,96 +10,77 @@ import com.posapp.dao.UserDAO;
 import com.posapp.dao.impl.PostgresProductDAO;
 import com.posapp.dao.impl.PostgresSaleDAO;
 import com.posapp.dao.impl.PostgresUserDAO;
+import com.posapp.model.User;
+import com.posapp.util.PasswordUtil;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+import javax.sql.DataSource;
+import java.util.Optional;
 
 /**
  * Application Context - Central dependency injection container.
- * 
- * WHY THIS EXISTS:
- * This is the "wiring" of the entire application. Instead of each class
- * creating its own dependencies (which leads to chaos), AppContext creates
- * everything ONCE and passes dependencies where they're needed.
- * 
- * BENEFITS OF THIS APPROACH:
- * 
- * 1. SINGLE SOURCE OF TRUTH:
- *    There's only ONE instance of each DAO and Controller.
- *    Everyone shares the same objects.
- * 
- * 2. EASY TO SWAP IMPLEMENTATIONS:
- *    Want to switch from PostgreSQL to MySQL?
- *    Just change the DAO implementations here.
- *    The rest of the application doesn't change at all!
- * 
- * 3. TESTABLE:
- *    For testing, create a TestAppContext that provides mock DAOs.
- *    No real database needed for unit tests.
- * 
- * 4. CLEAR DEPENDENCIES:
- *    Looking at this file tells you exactly how the application
- *    is structured and what depends on what.
- * 
- * DEPENDENCY GRAPH:
- * 
- *   AppContext
- *   ├── UserDAO (PostgresUserDAO)
- *   ├── ProductDAO (PostgresProductDAO)
- *   ├── SaleDAO (PostgresSaleDAO)
- *   ├── AuthController → depends on UserDAO
- *   ├── SalesController → depends on ProductDAO, SaleDAO, AuthController
- *   ├── InventoryController → depends on ProductDAO
- *   └── ReportController → depends on SaleDAO, ProductDAO
- * 
- * USAGE:
- *   AppContext context = new AppContext();
- *   context.getAuthController().login("admin", "admin123");
- *   context.getSalesController().addToCart(product);
- * 
- * @author Chin Menghong - Team Leader
+ * Creates HikariCP connection pool and wires all components.
  */
 public class AppContext {
     
-    // ===== DAOs (Data Access Layer) =====
-    // These are created FIRST because controllers depend on them
+    // ===== Connection Pool =====
+    private final HikariDataSource dataSource;
     
+    // ===== DAOs =====
     private final UserDAO userDAO;
     private final ProductDAO productDAO;
     private final SaleDAO saleDAO;
     
-    // ===== Controllers (Business Logic Layer) =====
-    // These depend on DAOs and sometimes on each other
-    
+    // ===== Controllers =====
     private final AuthController authController;
     private final SalesController salesController;
     private final InventoryController inventoryController;
     private final ReportController reportController;
     
-    /**
-     * Constructor - Creates and wires ALL components.
-     * 
-     * ORDER MATTERS:
-     * 1. Create DAOs first (no dependencies)
-     * 2. Create AuthController (depends on UserDAO)
-     * 3. Create other controllers (depend on DAOs + AuthController)
-     * 
-     * WHY CREATE EVERYTHING AT STARTUP?
-     * - Ensures all dependencies are available immediately
-     * - Fails fast if something is misconfigured (better than failing mid-operation)
-     * - Only one place to initialize everything
-     */
     public AppContext() {
         System.out.println("🚀 Initializing Café POS System...");
         System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         
-        // ===== STEP 1: Create DAOs =====
+        // ===== STEP 0: Create Connection Pool =====
         System.out.println("📡 Connecting to database...");
-        this.userDAO = new PostgresUserDAO();
-        this.productDAO = new PostgresProductDAO();
-        this.saleDAO = new PostgresSaleDAO();
+        
+        String dbUrl = System.getenv("DB_URL");
+        String dbUser = System.getenv("DB_USER");
+        String dbPass = System.getenv("DB_PASS");
+        
+        if (dbUrl == null || dbUser == null || dbPass == null) {
+            throw new RuntimeException(
+                "❌ Database environment variables not set!\n" +
+                "Please set DB_URL, DB_USER, and DB_PASS.\n" +
+                "Run: setx DB_URL \"jdbc:postgresql://...\" (Windows)\n" +
+                "  or: export DB_URL=\"jdbc:postgresql://...\" (Mac/Linux)"
+            );
+        }
+        
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(dbUrl);
+        config.setUsername(dbUser);
+        config.setPassword(dbPass);
+        config.setMaximumPoolSize(5);
+        config.setMinimumIdle(1);
+        config.setConnectionTimeout(5000);
+        config.setIdleTimeout(300000);
+        config.setMaxLifetime(600000);
+        config.setPoolName("CafePOS-Pool");
+        
+        this.dataSource = new HikariDataSource(config);
         System.out.println("✅ Database connection established");
+        
+        // ===== STEP 1: Create DAOs =====
+        this.userDAO = new PostgresUserDAO(dataSource);
+        this.productDAO = new PostgresProductDAO(dataSource);
+        this.saleDAO = new PostgresSaleDAO(dataSource);
         
         // ===== STEP 2: Create AuthController =====
         System.out.println("🔐 Initializing authentication...");
         this.authController = new AuthController(userDAO);
+        ensureDefaultUsers();
         System.out.println("✅ Authentication ready");
         
         // ===== STEP 3: Create Business Controllers =====
@@ -115,83 +96,69 @@ public class AppContext {
     }
     
     // ===== GETTERS =====
-    // Each getter returns the SINGLE shared instance
     
-    /**
-     * Gets the UserDAO instance.
-     * Used for user-related database operations.
-     */
-    public UserDAO getUserDAO() {
-        return userDAO;
+    public UserDAO getUserDAO() { return userDAO; }
+    public ProductDAO getProductDAO() { return productDAO; }
+    public SaleDAO getSaleDAO() { return saleDAO; }
+    public AuthController getAuthController() { return authController; }
+    public SalesController getSalesController() { return salesController; }
+    public InventoryController getInventoryController() { return inventoryController; }
+    public ReportController getReportController() { return reportController; }
+    public DataSource getDataSource() { return dataSource; }
+    
+    public boolean isLoggedIn() { return authController.isLoggedIn(); }
+    public String getCurrentUserName() { return authController.getCurrentUserDisplayName(); }
+    public boolean isAdmin() { return authController.isAdmin(); }
+    
+    private void ensureDefaultUsers() {
+        ensureDefaultUser("admin", "admin123", "Administrator", "admin");
+        ensureDefaultUser("cashier", "cash123", "Cashier User", "cashier");
     }
-    
-    /**
-     * Gets the ProductDAO instance.
-     * Used for product/menu database operations.
-     */
-    public ProductDAO getProductDAO() {
-        return productDAO;
+
+    private void ensureDefaultUser(String username, String password, String fullName, String role) {
+        try {
+            if (!userDAO.existsByUsername(username)) {
+                System.out.println("🔧 Creating default user: " + username);
+                String hash = PasswordUtil.hash(password);
+                User user = new User(username, hash, fullName, role);
+                userDAO.save(user);
+                System.out.println("✅ Default user created");
+                return;
+            }
+
+            Optional<User> existing = userDAO.findByUsername(username);
+            if (existing.isPresent()) {
+                User user = existing.get();
+                
+                // Verify that the stored password hash actually works
+                if (user.getPasswordHash() == null || !PasswordUtil.verify(password, user.getPasswordHash())) {
+                    System.out.println("🔧 Fixing password hash for: " + username);
+                    String newHash = PasswordUtil.hash(password);
+                    user.setPasswordHash(newHash);
+                    userDAO.updatePassword(user.getId(), newHash);
+                    System.out.println("✅ Password fixed");
+                }
+                
+                // Reactivate if inactive
+                if (!user.isActive()) {
+                    System.out.println("🔧 Reactivating user: " + username);
+                    user.setActive(true);
+                    userDAO.update(user);
+                    System.out.println("✅ User reactivated");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("❌ Error ensuring user '" + username + "': " + e.getMessage());
+        }
     }
-    
+
     /**
-     * Gets the SaleDAO instance.
-     * Used for sales transaction database operations.
+     * Closes the connection pool on application shutdown.
      */
-    public SaleDAO getSaleDAO() {
-        return saleDAO;
-    }
-    
-    /**
-     * Gets the AuthController instance.
-     * Used for login, logout, and permission checks.
-     */
-    public AuthController getAuthController() {
-        return authController;
-    }
-    
-    /**
-     * Gets the SalesController instance.
-     * Used for cart management and checkout operations.
-     */
-    public SalesController getSalesController() {
-        return salesController;
-    }
-    
-    /**
-     * Gets the InventoryController instance.
-     * Used for product management and stock operations.
-     */
-    public InventoryController getInventoryController() {
-        return inventoryController;
-    }
-    
-    /**
-     * Gets the ReportController instance.
-     * Used for sales reports and analytics.
-     */
-    public ReportController getReportController() {
-        return reportController;
-    }
-    
-    /**
-     * Quick access: Checks if a user is currently logged in.
-     * Convenience method so views don't need to call getAuthController().isLoggedIn()
-     */
-    public boolean isLoggedIn() {
-        return authController.isLoggedIn();
-    }
-    
-    /**
-     * Quick access: Gets the current user's display name.
-     */
-    public String getCurrentUserName() {
-        return authController.getCurrentUserDisplayName();
-    }
-    
-    /**
-     * Quick access: Checks if current user is admin.
-     */
-    public boolean isAdmin() {
-        return authController.isAdmin();
+    public void shutdown() {
+        if (dataSource != null && !dataSource.isClosed()) {
+            dataSource.close();
+            System.out.println("🔌 Connection pool closed.");
+        }
     }
 }
