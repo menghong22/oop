@@ -1,9 +1,5 @@
 package com.posapp.model;
 
-<<<<<<< HEAD
-import com.posapp.util.CurrencyUtil;
-=======
->>>>>>> e04442d75eb0e25e0072073b518ea204eb37cef7
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 

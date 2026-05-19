@@ -1,14 +1,16 @@
 package com.posapp.view;
 
 import com.posapp.AppContext;
-import com.posapp.view.panels.POSPanel;
 import com.posapp.view.panels.InventoryPanel;
+import com.posapp.view.panels.POSPanel;
 import com.posapp.view.panels.ReportsPanel;
-
-import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
 
 /**
  * Main Frame - The primary window of the POS system.
@@ -49,6 +51,8 @@ public class MainFrame extends JFrame {
     private JLabel userLabel;
     private JLabel roleLabel;
     private JLabel dateLabel;
+    private JLabel timeLabel;
+    private Timer clockTimer;
     
     // Café colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
@@ -72,6 +76,13 @@ public class MainFrame extends JFrame {
         setSize(1200, 800);                    // Large enough for POS operations
         setMinimumSize(new Dimension(900, 600)); // Can't go smaller than this
         setLocationRelativeTo(null);           // Center on screen
+        // ADD THIS: Taskbar icon
+        try {
+            setIconImage(new ImageIcon(getClass().getResource("/icons/logo.png")).getImage());
+        } catch (Exception e) {
+            System.err.println("Logo not found: " + e.getMessage());
+        }
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
         // Handle window closing
@@ -93,6 +104,7 @@ public class MainFrame extends JFrame {
         // ===== MENU BAR =====
         setJMenuBar(createMenuBar());
         
+        
         // ===== TABBED PANE =====
         tabbedPane = new JTabbedPane();
         tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 14));
@@ -105,9 +117,14 @@ public class MainFrame extends JFrame {
         reportsPanel = new ReportsPanel(context);
         
         // Add tabs with icons (using emoji as simple icons)
-        tabbedPane.addTab("🛒 POS", posPanel);
-        tabbedPane.addTab("📦 Inventory", inventoryPanel);
-        tabbedPane.addTab("📊 Reports", reportsPanel);
+        // Load icons
+        ImageIcon posIcon       = loadIcon("/icons/pos.png");
+        ImageIcon inventoryIcon = loadIcon("/icons/inventory.png");
+        ImageIcon reportsIcon   = loadIcon("/icons/reports.png");
+
+        tabbedPane.addTab("POS",       posIcon,       posPanel);
+        tabbedPane.addTab("Inventory", inventoryIcon, inventoryPanel);
+        tabbedPane.addTab("Reports",   reportsIcon,   reportsPanel);
         
         // Only show Inventory and Reports tabs for admin users
         if (!context.isAdmin()) {
@@ -133,7 +150,7 @@ public class MainFrame extends JFrame {
         JMenuBar menuBar = new JMenuBar();
         
         // ===== FILE MENU =====
-        JMenu fileMenu = new JMenu("File");
+        JMenu fileMenu = new JMenu("App");
         fileMenu.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         
         JMenuItem logoutItem = new JMenuItem("🚪 Logout");
@@ -182,7 +199,7 @@ public class MainFrame extends JFrame {
     }
     
     /**
-     * Creates the status bar at the bottom of the window.
+     * Creates the status bar at the BOTTOM of the window.
      */
     private JPanel createStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
@@ -193,26 +210,72 @@ public class MainFrame extends JFrame {
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         leftPanel.setBackground(CAFE_BROWN);
         
-        userLabel = new JLabel("👤 " + context.getCurrentUserName());
+        ImageIcon userIcon = loadIcon("/icons/user.png");
+        if (userIcon != null) {
+            userLabel = new JLabel(context.getCurrentUserName(), userIcon, JLabel.LEFT);
+            userLabel.setIconTextGap(6);
+        } else {
+            userLabel = new JLabel("👤 " + context.getCurrentUserName());
+        }
         userLabel.setForeground(Color.WHITE);
         userLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        
-        roleLabel = new JLabel("🔑 " + (context.isAdmin() ? "Administrator" : "Cashier"));
+
+        ImageIcon roleIcon = loadIcon("/icons/role.png");
+        String roleText = context.isAdmin() ? "Administrator" : "Cashier";
+        if (roleIcon != null) {
+            roleLabel = new JLabel(roleText, roleIcon, JLabel.LEFT);
+            roleLabel.setIconTextGap(6);
+        } else {
+            roleLabel = new JLabel("🔑 " + roleText);
+        }
         roleLabel.setForeground(Color.WHITE);
         roleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         
         leftPanel.add(userLabel);
         leftPanel.add(roleLabel);
         
-        // Right side: date/time
+        // Right side: date and live clock
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
         rightPanel.setBackground(CAFE_BROWN);
-        
-        dateLabel = new JLabel("📅 " + java.time.LocalDate.now().toString());
+
+        DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+        LocalDateTime now = LocalDateTime.now();
+
+        ImageIcon dateIcon = loadIcon("/icons/calendar.png");
+        if (dateIcon != null) {
+            dateLabel = new JLabel(now.format(dateFmt), dateIcon, JLabel.LEFT);
+            dateLabel.setIconTextGap(6);
+            dateLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
+        } else {
+            dateLabel = new JLabel("📅 " + now.format(dateFmt));
+        }
         dateLabel.setForeground(Color.WHITE);
         dateLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        
+
+        ImageIcon timeIcon = loadIcon("/icons/clock.png");
+        if (timeIcon != null) {
+            timeLabel = new JLabel(now.format(timeFmt), timeIcon, JLabel.LEFT);
+            timeLabel.setIconTextGap(6);
+            timeLabel.setHorizontalTextPosition(SwingConstants.RIGHT);
+        } else {
+            timeLabel = new JLabel("🕒 " + now.format(timeFmt));
+        }
+        timeLabel.setForeground(Color.WHITE);
+        timeLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        // Timer to update labels every second
+        clockTimer = new Timer(1000, e -> {
+            LocalDateTime t = LocalDateTime.now();
+            dateLabel.setText(t.format(dateFmt));
+            timeLabel.setText(t.format(timeFmt));
+        });
+        clockTimer.setInitialDelay(0);
+        clockTimer.start();
+
         rightPanel.add(dateLabel);
+        rightPanel.add(timeLabel);
         
         statusBar.add(leftPanel, BorderLayout.WEST);
         statusBar.add(rightPanel, BorderLayout.EAST);
@@ -234,6 +297,9 @@ public class MainFrame extends JFrame {
         
         if (confirm == JOptionPane.YES_OPTION) {
             context.getAuthController().logout();
+            if (clockTimer != null) {
+                clockTimer.stop();
+            }
             dispose(); // Close main window
             
             // Show login dialog again
@@ -272,5 +338,20 @@ public class MainFrame extends JFrame {
             "About Café POS System",
             JOptionPane.INFORMATION_MESSAGE
         );
+    }
+    private ImageIcon loadIcon(String resourcePath) {
+        try {
+            java.net.URL url = getClass().getResource(resourcePath);
+            if (url != null) {
+                Image img = new ImageIcon(url).getImage()
+                        .getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+                return new ImageIcon(img);
+            } else {
+                System.err.println("Icon resource not found: " + resourcePath);
+            }
+        } catch (Exception e) {
+            System.err.println("Icon error: " + e.getMessage());
+        }
+        return null;
     }
 }

@@ -73,7 +73,15 @@ public class LoginDialog extends JDialog {
         // Configure the dialog
         setResizable(false);
         pack();                       // Size to fit content
-        setLocationRelativeTo(null);  // Center on screen
+        
+        // Show icon on windows taskbar during login
+        try {
+            setIconImage(new ImageIcon(getClass().getResource("/icons/logo.png")).getImage());
+        } catch (Exception e) {
+            System.err.println("❌ Error setting login icon: " + e.getMessage());
+        }
+
+        setLocationRelativeTo(null);
         setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
     }
     
