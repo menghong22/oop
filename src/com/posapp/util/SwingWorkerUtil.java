@@ -106,6 +106,7 @@ public class SwingWorkerUtil {
         
         // Start the worker (launches the background thread)
         worker.execute();
+<<<<<<< HEAD
     }
     
     /**
@@ -125,3 +126,24 @@ public class SwingWorkerUtil {
         }).start();
     }
 }
+=======
+    }
+    
+    /**
+     * Simple version: run a task with no return value (fire-and-forget).
+     * Useful for: saving data, logging, etc. where you don't need a result.
+     * 
+     * Example: SwingWorkerUtil.run(() -> saleDAO.save(sale));
+     */
+    public static void run(Runnable task) {
+        new Thread(() -> {
+            try {
+                task.run();
+            } catch (Exception e) {
+                System.err.println("Background task failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }).start();
+    }
+}
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4

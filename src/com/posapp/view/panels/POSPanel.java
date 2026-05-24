@@ -3,19 +3,34 @@ package com.posapp.view.panels;
 import com.posapp.AppContext;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
+<<<<<<< HEAD
+=======
+import com.posapp.model.SaleItem;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
 import com.posapp.view.components.NumberPad;
 import com.posapp.view.dialogs.PaymentDialog;
 import com.posapp.view.dialogs.ReceiptDialog;
+<<<<<<< HEAD
+=======
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
+<<<<<<< HEAD
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
+=======
+import java.util.List;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 
 /**
  * POS Panel - The main order-taking screen.
@@ -127,7 +142,11 @@ public class POSPanel extends JPanel {
             "☕ Menu",
             TitledBorder.LEFT,
             TitledBorder.TOP,
+<<<<<<< HEAD
             new Font("Work Sans", Font.BOLD, 14),
+=======
+            new Font("Segoe UI", Font.BOLD, 14),
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             CAFE_BROWN
         ));
         
@@ -136,7 +155,11 @@ public class POSPanel extends JPanel {
         searchPanel.setBackground(Color.WHITE);
         
         searchField = new JTextField();
+<<<<<<< HEAD
         searchField.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         searchField.setPreferredSize(new Dimension(200, 35));
         searchField.putClientProperty("JTextField.placeholderText", "🔍 Search drinks...");
         
@@ -175,7 +198,11 @@ public class POSPanel extends JPanel {
         // ===== PRODUCT LIST =====
         productListModel = new DefaultListModel<>();
         productList = new JList<>(productListModel);
+<<<<<<< HEAD
         productList.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        productList.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
         
@@ -195,7 +222,11 @@ public class POSPanel extends JPanel {
         
         // ===== ADD TO CART BUTTON =====
         JButton addToCartBtn = new JButton("➕ Add to Cart");
+<<<<<<< HEAD
         addToCartBtn.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        addToCartBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         addToCartBtn.setBackground(CAFE_GREEN);
         addToCartBtn.setForeground(Color.WHITE);
         addToCartBtn.setFocusPainted(false);
@@ -211,7 +242,11 @@ public class POSPanel extends JPanel {
      */
     private void addCategoryButton(JPanel panel, String text, Color color, int categoryId) {
         JButton button = new JButton(text);
+<<<<<<< HEAD
         button.setFont(new Font("Work Sans", Font.PLAIN, 12));
+=======
+        button.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         button.setBackground(color);
         button.setForeground(Color.WHITE);
         button.setFocusPainted(false);
@@ -230,16 +265,26 @@ public class POSPanel extends JPanel {
             "🛒 Current Order",
             TitledBorder.LEFT,
             TitledBorder.TOP,
+<<<<<<< HEAD
             new Font("Work Sans", Font.BOLD, 14),
+=======
+            new Font("Segoe UI", Font.BOLD, 14),
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             CAFE_BROWN
         ));
         
         // ===== CART TABLE =====
         cartTableModel = new CartTableModel(context.getSalesController().getCurrentSale());
         cartTable = new JTable(cartTableModel);
+<<<<<<< HEAD
         cartTable.setFont(new Font("Work Sans", Font.PLAIN, 13));
         cartTable.setRowHeight(30);
         cartTable.getTableHeader().setFont(new Font("Work Sans", Font.BOLD, 12));
+=======
+        cartTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cartTable.setRowHeight(30);
+        cartTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         cartTable.getTableHeader().setBackground(CAFE_BROWN);
         cartTable.getTableHeader().setForeground(Color.WHITE);
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -258,23 +303,39 @@ public class POSPanel extends JPanel {
         controlPanel.setBackground(Color.WHITE);
         
         increaseBtn = new JButton("➕");
+<<<<<<< HEAD
         increaseBtn.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        increaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         increaseBtn.setToolTipText("Increase quantity");
         increaseBtn.addActionListener(e -> adjustQuantity(1));
         
         decreaseBtn = new JButton("➖");
+<<<<<<< HEAD
         decreaseBtn.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        decreaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         decreaseBtn.setToolTipText("Decrease quantity");
         decreaseBtn.addActionListener(e -> adjustQuantity(-1));
         
         removeBtn = new JButton("🗑️ Remove");
+<<<<<<< HEAD
         removeBtn.setFont(new Font("Work Sans", Font.PLAIN, 12));
+=======
+        removeBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         removeBtn.setBackground(CAFE_RED);
         removeBtn.setForeground(Color.WHITE);
         removeBtn.addActionListener(e -> removeSelectedItem());
         
         clearCartBtn = new JButton("🗑️ Clear All");
+<<<<<<< HEAD
         clearCartBtn.setFont(new Font("Work Sans", Font.PLAIN, 12));
+=======
+        clearCartBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         clearCartBtn.setBackground(Color.DARK_GRAY);
         clearCartBtn.setForeground(Color.WHITE);
         clearCartBtn.addActionListener(e -> clearCart());
@@ -300,7 +361,11 @@ public class POSPanel extends JPanel {
             "💰 Payment",
             TitledBorder.LEFT,
             TitledBorder.TOP,
+<<<<<<< HEAD
             new Font("Work Sans", Font.BOLD, 14),
+=======
+            new Font("Segoe UI", Font.BOLD, 14),
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             CAFE_BROWN
         ));
         
@@ -317,15 +382,24 @@ public class POSPanel extends JPanel {
         
         // Item count
         JLabel itemsTitleLabel = new JLabel("Items:");
+<<<<<<< HEAD
         itemsTitleLabel.setFont(new Font("Work Sans", Font.PLAIN, 14));
         itemsTitleLabel.setForeground(Color.GRAY);
         
         itemCountLabel = new JLabel("0");
         itemCountLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        itemsTitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        itemsTitleLabel.setForeground(Color.GRAY);
+        
+        itemCountLabel = new JLabel("0");
+        itemCountLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         itemCountLabel.setForeground(Color.GRAY);
         
         // Subtotal
         JLabel subtotalTitleLabel = new JLabel("Subtotal:");
+<<<<<<< HEAD
         subtotalTitleLabel.setFont(new Font("Work Sans", Font.PLAIN, 16));
         
         subtotalLabel = new JLabel("$0.00");
@@ -337,17 +411,38 @@ public class POSPanel extends JPanel {
         
         taxLabel = new JLabel("$0.00");
         taxLabel.setFont(new Font("Work Sans", Font.BOLD, 16));
+=======
+        subtotalTitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        
+        subtotalLabel = new JLabel("$0.00");
+        subtotalLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        
+        // Tax
+        JLabel taxTitleLabel = new JLabel("Tax (10%):");
+        taxTitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+        
+        taxLabel = new JLabel("$0.00");
+        taxLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         
         // Separator
         JSeparator separator = new JSeparator();
         
         // Total
         JLabel totalTitleLabel = new JLabel("TOTAL:");
+<<<<<<< HEAD
         totalTitleLabel.setFont(new Font("Work Sans", Font.BOLD, 20));
         totalTitleLabel.setForeground(CAFE_BROWN);
         
         totalLabel = new JLabel("$0.00");
         totalLabel.setFont(new Font("Work Sans", Font.BOLD, 24));
+=======
+        totalTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        totalTitleLabel.setForeground(CAFE_BROWN);
+        
+        totalLabel = new JLabel("$0.00");
+        totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         totalLabel.setForeground(CAFE_BROWN);
         
         // Add to panel
@@ -382,7 +477,11 @@ public class POSPanel extends JPanel {
         checkoutPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 20, 15));
         
         cashButton = new JButton("💵 Pay with Cash");
+<<<<<<< HEAD
         cashButton.setFont(new Font("Work Sans", Font.BOLD, 16));
+=======
+        cashButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         cashButton.setBackground(CAFE_GREEN);
         cashButton.setForeground(Color.WHITE);
         cashButton.setFocusPainted(false);
@@ -390,7 +489,11 @@ public class POSPanel extends JPanel {
         cashButton.addActionListener(e -> checkoutCash());
         
         cardButton = new JButton("💳 Pay with Card");
+<<<<<<< HEAD
         cardButton.setFont(new Font("Work Sans", Font.BOLD, 16));
+=======
+        cardButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         cardButton.setBackground(CAFE_BLUE);
         cardButton.setForeground(Color.WHITE);
         cardButton.setFocusPainted(false);
@@ -398,7 +501,11 @@ public class POSPanel extends JPanel {
         cardButton.addActionListener(e -> checkoutCard());
         
         voidButton = new JButton("🚫 Cancel Sale");
+<<<<<<< HEAD
         voidButton.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        voidButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         voidButton.setBackground(Color.LIGHT_GRAY);
         voidButton.setForeground(Color.BLACK);
         voidButton.setFocusPainted(false);

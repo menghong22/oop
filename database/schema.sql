@@ -153,8 +153,8 @@ ORDER BY sale_date DESC;
 
 -- Users (password: admin123 and cash123)
 INSERT INTO users (username, password_hash, full_name, role) VALUES
-('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Administrator', 'admin'),
-('cashier', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'Cashier User', 'cashier');
+('admin', '$2a$10$ew1SnO7W26zuIXp4da6vxu7w3nG6sOntQISYmI7Oajv7A5z.v2Mm2', 'Administrator', 'admin'),
+('cashier', '$2a$10$tJ12UMRQEJ/.sCbr./3CPe9sBY..HAt8FvreuUa.zXxAUXCuRBGBC', 'Cashier User', 'cashier');
 
 -- Categories
 INSERT INTO categories (name, description) VALUES
@@ -174,14 +174,3 @@ INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id)
 ('Rice 1kg', '3001', 3.50, 2.00, 50, 5, 3),
 ('Bread', '3002', 1.20, 0.50, 30, 5, 3),
 ('Milk 1L', '3003', 2.20, 1.10, 40, 8, 3);
-
--- Add missing columns to sales table
-ALTER TABLE sales 
-ADD COLUMN IF NOT EXISTS cashier_name VARCHAR(100),
-ADD COLUMN IF NOT EXISTS amount_paid DECIMAL(10,2) DEFAULT 0,
-ADD COLUMN IF NOT EXISTS change_amount DECIMAL(10,2) DEFAULT 0;
-
-SELECT column_name, data_type 
-FROM information_schema.columns 
-WHERE table_name = 'sales' 
-ORDER BY ordinal_position;

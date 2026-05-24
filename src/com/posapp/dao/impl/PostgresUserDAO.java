@@ -2,11 +2,15 @@ package com.posapp.dao.impl;
 
 import com.posapp.dao.UserDAO;
 import com.posapp.model.User;
+<<<<<<< HEAD
 
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+<<<<<<< HEAD
 
 /**
  * PostgreSQL implementation of UserDAO.
@@ -21,6 +25,16 @@ import java.util.Optional;
  *          User enters: admin' OR '1'='1  →  Returns ALL users!
  *    GOOD: "SELECT * FROM users WHERE username = ?"  →  Safe!
  * 
+=======
+import javax.sql.DataSource;
+
+/**
+ * PostgreSQL implementation of UserDAO.
+ * Uses HikariCP connection pool from AppContext.
+ * 
+ * WHY PREPARED STATEMENT?
+ * 1. SECURITY: Prevents SQL injection attacks
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
  * 2. PERFORMANCE: Database can cache the query plan and reuse it
  * 
  * WHY TRY-WITH-RESOURCES?
@@ -33,6 +47,7 @@ import java.util.Optional;
  */
 public class PostgresUserDAO implements UserDAO {
     
+<<<<<<< HEAD
     // Database connection details from environment variables
     // NEVER hardcode credentials in source code!
     private static final String DB_URL = System.getenv("DB_URL");
@@ -54,10 +69,20 @@ public class PostgresUserDAO implements UserDAO {
             );
         }
         return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+=======
+    private final DataSource dataSource;
+    
+    /**
+     * Constructor receives the connection pool from AppContext.
+     */
+    public PostgresUserDAO(DataSource dataSource) {
+        this.dataSource = dataSource;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
     }
     
     @Override
     public Optional<User> findById(Integer id) {
+<<<<<<< HEAD
         // SQL query with ? placeholder (safe from SQL injection)
         String sql = "SELECT * FROM users WHERE id = ?";
         
@@ -73,16 +98,31 @@ public class PostgresUserDAO implements UserDAO {
             // Execute the query
             try (ResultSet rs = stmt.executeQuery()) {
                 // If a row exists, map it to a User object
+=======
+        String sql = "SELECT * FROM users WHERE id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, id);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
                 if (rs.next()) {
                     return Optional.of(mapRowToUser(rs));
                 }
             }
         } catch (SQLException e) {
             System.err.println("Error finding user by ID: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
         }
         
         // No user found - return empty Optional (NOT null!)
+=======
+        }
+        
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         return Optional.empty();
     }
     
@@ -90,7 +130,11 @@ public class PostgresUserDAO implements UserDAO {
     public Optional<User> findByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, username);
@@ -102,7 +146,10 @@ public class PostgresUserDAO implements UserDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding user by username: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
         
         return Optional.empty();
@@ -113,20 +160,33 @@ public class PostgresUserDAO implements UserDAO {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users ORDER BY username";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
             // Loop through ALL rows
+=======
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             while (rs.next()) {
                 users.add(mapRowToUser(rs));
             }
         } catch (SQLException e) {
             System.err.println("Error finding all users: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
         }
         
         return users;  // Returns empty list if no users (not null!)
+=======
+        }
+        
+        return users;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
     }
     
     @Override
@@ -134,7 +194,11 @@ public class PostgresUserDAO implements UserDAO {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users WHERE is_active = true ORDER BY username";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
@@ -143,7 +207,10 @@ public class PostgresUserDAO implements UserDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding active users: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
         
         return users;
@@ -154,7 +221,11 @@ public class PostgresUserDAO implements UserDAO {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users WHERE role = ? ORDER BY username";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, role);
@@ -166,7 +237,10 @@ public class PostgresUserDAO implements UserDAO {
             }
         } catch (SQLException e) {
             System.err.println("Error finding users by role: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
         
         return users;
@@ -176,6 +250,7 @@ public class PostgresUserDAO implements UserDAO {
     public User save(User user) {
         String sql = "INSERT INTO users (username, password_hash, full_name, role) " +
                      "VALUES (?, ?, ?, ?) RETURNING id";
+<<<<<<< HEAD
         // RETURNING id gives us the auto-generated primary key immediately
         
         try (Connection conn = getConnection();
@@ -187,6 +262,17 @@ public class PostgresUserDAO implements UserDAO {
             stmt.setString(4, user.getRole());
             
             // Execute and get the generated ID
+=======
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, user.getPasswordHash());
+            stmt.setString(3, user.getFullName());
+            stmt.setString(4, user.getRole());
+            
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     user.setId(rs.getInt("id"));
@@ -198,17 +284,26 @@ public class PostgresUserDAO implements UserDAO {
             
         } catch (SQLException e) {
             System.err.println("Error saving user: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             throw new RuntimeException("Failed to save user", e);
         }
     }
     
     @Override
     public void update(User user) {
+<<<<<<< HEAD
         String sql = "UPDATE users SET username=?, full_name=?, role=?, is_active=? " +
                      "WHERE id=?";
         
         try (Connection conn = getConnection();
+=======
+        String sql = "UPDATE users SET username=?, full_name=?, role=?, is_active=? WHERE id=?";
+        
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, user.getUsername());
@@ -227,8 +322,11 @@ public class PostgresUserDAO implements UserDAO {
             
         } catch (SQLException e) {
             System.err.println("Error updating user: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
             throw new RuntimeException("Failed to update user", e);
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
     }
     
@@ -236,6 +334,7 @@ public class PostgresUserDAO implements UserDAO {
     public void updatePassword(Integer userId, String newPasswordHash) {
         String sql = "UPDATE users SET password_hash=? WHERE id=?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
@@ -247,13 +346,24 @@ public class PostgresUserDAO implements UserDAO {
             if (rowsUpdated == 0) {
                 throw new SQLException("User not found with ID: " + userId);
             }
+=======
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, newPasswordHash);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             
             System.out.println("✅ Password updated for user ID: " + userId);
             
         } catch (SQLException e) {
             System.err.println("Error updating password: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
             throw new RuntimeException("Failed to update password", e);
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
     }
     
@@ -261,7 +371,11 @@ public class PostgresUserDAO implements UserDAO {
     public void updateLastLogin(Integer userId) {
         String sql = "UPDATE users SET last_login=CURRENT_TIMESTAMP WHERE id=?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, userId);
@@ -269,7 +383,10 @@ public class PostgresUserDAO implements UserDAO {
             
         } catch (SQLException e) {
             System.err.println("Error updating last login: " + e.getMessage());
+<<<<<<< HEAD
             // Don't throw - login shouldn't fail just because timestamp update failed
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
     }
     
@@ -277,7 +394,11 @@ public class PostgresUserDAO implements UserDAO {
     public void deactivate(Integer userId) {
         String sql = "UPDATE users SET is_active=false WHERE id=?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, userId);
@@ -286,7 +407,10 @@ public class PostgresUserDAO implements UserDAO {
             
         } catch (SQLException e) {
             System.err.println("Error deactivating user: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
     }
     
@@ -294,7 +418,11 @@ public class PostgresUserDAO implements UserDAO {
     public void activate(Integer userId) {
         String sql = "UPDATE users SET is_active=true WHERE id=?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, userId);
@@ -303,7 +431,10 @@ public class PostgresUserDAO implements UserDAO {
             
         } catch (SQLException e) {
             System.err.println("Error activating user: " + e.getMessage());
+<<<<<<< HEAD
             e.printStackTrace();
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         }
     }
     
@@ -311,12 +442,20 @@ public class PostgresUserDAO implements UserDAO {
     public int count() {
         String sql = "SELECT COUNT(*) FROM users";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             
             if (rs.next()) {
+<<<<<<< HEAD
                 return rs.getInt(1);  // Column index 1 = first column
+=======
+                return rs.getInt(1);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             }
         } catch (SQLException e) {
             System.err.println("Error counting users: " + e.getMessage());
@@ -329,7 +468,11 @@ public class PostgresUserDAO implements UserDAO {
     public boolean existsByUsername(String username) {
         String sql = "SELECT COUNT(*) FROM users WHERE username = ?";
         
+<<<<<<< HEAD
         try (Connection conn = getConnection();
+=======
+        try (Connection conn = dataSource.getConnection();
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, username);

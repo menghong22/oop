@@ -1,12 +1,21 @@
 package com.posapp.view.dialogs;
 
 import com.posapp.util.CurrencyUtil;
+<<<<<<< HEAD
+=======
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
+<<<<<<< HEAD
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 
 /**
  * Payment Dialog - Handles cash and card payment input.
@@ -73,7 +82,11 @@ public class PaymentDialog extends JDialog {
         // ===== HEADER =====
         JLabel headerLabel = new JLabel(isCash ? "💵 Cash Payment" : "💳 Card Payment", 
                                          JLabel.CENTER);
+<<<<<<< HEAD
         headerLabel.setFont(new Font("Work Sans", Font.BOLD, 20));
+=======
+        headerLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         headerLabel.setForeground(CAFE_BROWN);
         mainPanel.add(headerLabel, BorderLayout.NORTH);
         
@@ -82,10 +95,17 @@ public class PaymentDialog extends JDialog {
         totalPanel.setBackground(Color.WHITE);
         
         JLabel totalTitleLabel = new JLabel("Total Due: ");
+<<<<<<< HEAD
         totalTitleLabel.setFont(new Font("Work Sans", Font.BOLD, 18));
         
         totalLabel = new JLabel(CurrencyUtil.format(total));
         totalLabel.setFont(new Font("Work Sans", Font.BOLD, 24));
+=======
+        totalTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        
+        totalLabel = new JLabel(CurrencyUtil.format(total));
+        totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         totalLabel.setForeground(CAFE_BROWN);
         
         totalPanel.add(totalTitleLabel);
@@ -101,10 +121,17 @@ public class PaymentDialog extends JDialog {
         if (isCash) {
             // === CASH PAYMENT ===
             JLabel amountLabel = new JLabel("Amount Received: $");
+<<<<<<< HEAD
             amountLabel.setFont(new Font("Work Sans", Font.PLAIN, 16));
             
             amountField = new JTextField(10);
             amountField.setFont(new Font("Work Sans", Font.PLAIN, 18));
+=======
+            amountLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+            
+            amountField = new JTextField(10);
+            amountField.setFont(new Font("Segoe UI", Font.PLAIN, 18));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             amountField.setHorizontalAlignment(JTextField.RIGHT);
             
             // Auto-calculate change as user types
@@ -116,10 +143,17 @@ public class PaymentDialog extends JDialog {
             });
             
             JLabel changeTitleLabel = new JLabel("Change: ");
+<<<<<<< HEAD
             changeTitleLabel.setFont(new Font("Work Sans", Font.BOLD, 16));
             
             changeLabel = new JLabel("$0.00");
             changeLabel.setFont(new Font("Work Sans", Font.BOLD, 20));
+=======
+            changeTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+            
+            changeLabel = new JLabel("$0.00");
+            changeLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             changeLabel.setForeground(CAFE_GREEN);
             
             gbc.gridx = 0; gbc.gridy = 0;
@@ -139,10 +173,17 @@ public class PaymentDialog extends JDialog {
         } else {
             // === CARD PAYMENT ===
             JLabel cardLabel = new JLabel("Card Last 4 Digits:");
+<<<<<<< HEAD
             cardLabel.setFont(new Font("Work Sans", Font.PLAIN, 16));
             
             cardField = new JTextField(10);
             cardField.setFont(new Font("Work Sans", Font.PLAIN, 18));
+=======
+            cardLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+            
+            cardField = new JTextField(10);
+            cardField.setFont(new Font("Segoe UI", Font.PLAIN, 18));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             cardField.setHorizontalAlignment(JTextField.CENTER);
             
             // Limit to 4 digits
@@ -167,14 +208,22 @@ public class PaymentDialog extends JDialog {
         buttonPanel.setBackground(Color.WHITE);
         
         confirmButton = new JButton(isCash ? "✅ Complete Sale" : "✅ Process Payment");
+<<<<<<< HEAD
         confirmButton.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        confirmButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         confirmButton.setBackground(CAFE_GREEN);
         confirmButton.setForeground(Color.WHITE);
         confirmButton.setFocusPainted(false);
         confirmButton.addActionListener(e -> confirmPayment());
         
         cancelButton = new JButton("❌ Cancel");
+<<<<<<< HEAD
         cancelButton.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         cancelButton.setBackground(Color.LIGHT_GRAY);
         cancelButton.addActionListener(e -> dispose());
         

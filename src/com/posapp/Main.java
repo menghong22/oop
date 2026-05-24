@@ -1,11 +1,16 @@
 package com.posapp;
 
+<<<<<<< HEAD
 import com.posapp.controller.AuthController.AuthException;
 import com.posapp.model.User;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.LoginDialog;
 import com.posapp.view.MainFrame;
 
+=======
+import com.posapp.view.LoginDialog;
+import com.posapp.view.MainFrame;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;

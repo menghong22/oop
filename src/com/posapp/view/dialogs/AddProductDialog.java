@@ -2,10 +2,19 @@ package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
+<<<<<<< HEAD
 import java.awt.*;
 import java.math.BigDecimal;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+=======
+import com.posapp.util.CurrencyUtil;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.math.BigDecimal;
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 
 /**
  * Dialog for adding a new product to the menu.
@@ -44,7 +53,11 @@ public class AddProductDialog extends JDialog {
         
         // Title
         JLabel titleLabel = new JLabel("➕ Add New Product", JLabel.CENTER);
+<<<<<<< HEAD
         titleLabel.setFont(new Font("Work Sans", Font.BOLD, 18));
+=======
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         titleLabel.setForeground(CAFE_BROWN);
         mainPanel.add(titleLabel, BorderLayout.NORTH);
         
@@ -60,7 +73,11 @@ public class AddProductDialog extends JDialog {
         formPanel.add(createLabel("Product Name:"), gbc);
         gbc.gridx = 1;
         nameField = new JTextField(20);
+<<<<<<< HEAD
         nameField.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        nameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         formPanel.add(nameField, gbc);
         
         // Price
@@ -68,7 +85,11 @@ public class AddProductDialog extends JDialog {
         formPanel.add(createLabel("Price ($):"), gbc);
         gbc.gridx = 1;
         priceField = new JTextField("0.00", 10);
+<<<<<<< HEAD
         priceField.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        priceField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         formPanel.add(priceField, gbc);
         
         // Cost
@@ -76,7 +97,11 @@ public class AddProductDialog extends JDialog {
         formPanel.add(createLabel("Cost ($):"), gbc);
         gbc.gridx = 1;
         costField = new JTextField("0.00", 10);
+<<<<<<< HEAD
         costField.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        costField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         formPanel.add(costField, gbc);
         
         // Stock
@@ -84,7 +109,11 @@ public class AddProductDialog extends JDialog {
         formPanel.add(createLabel("Initial Stock:"), gbc);
         gbc.gridx = 1;
         stockField = new JTextField("0", 10);
+<<<<<<< HEAD
         stockField.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        stockField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         formPanel.add(stockField, gbc);
         
         // Category
@@ -94,7 +123,11 @@ public class AddProductDialog extends JDialog {
         categoryCombo = new JComboBox<>(new String[]{
             "1 - Cold Drinks", "2 - Hot Drinks", "3 - Frappe", "4 - Soda"
         });
+<<<<<<< HEAD
         categoryCombo.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        categoryCombo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         formPanel.add(categoryCombo, gbc);
         
         mainPanel.add(formPanel, BorderLayout.CENTER);
@@ -104,14 +137,22 @@ public class AddProductDialog extends JDialog {
         buttonPanel.setBackground(Color.WHITE);
         
         JButton saveButton = new JButton("💾 Save Product");
+<<<<<<< HEAD
         saveButton.setFont(new Font("Work Sans", Font.BOLD, 14));
+=======
+        saveButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         saveButton.setBackground(CAFE_GREEN);
         saveButton.setForeground(Color.WHITE);
         saveButton.setFocusPainted(false);
         saveButton.addActionListener(e -> saveProduct());
         
         JButton cancelButton = new JButton("❌ Cancel");
+<<<<<<< HEAD
         cancelButton.setFont(new Font("Work Sans", Font.PLAIN, 14));
+=======
+        cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         cancelButton.addActionListener(e -> dispose());
         
         buttonPanel.add(saveButton);
@@ -124,7 +165,11 @@ public class AddProductDialog extends JDialog {
     
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
+<<<<<<< HEAD
         label.setFont(new Font("Work Sans", Font.BOLD, 13));
+=======
+        label.setFont(new Font("Segoe UI", Font.BOLD, 13));
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         label.setForeground(CAFE_BROWN);
         return label;
     }

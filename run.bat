@@ -30,12 +30,7 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-echo    Compilation successful!
-echo.
-echo [3/3] Starting Cafe POS System...
-echo ============================================
-echo.
-
+echo Running...
 java -cp "bin;lib\*" com.posapp.Main
 
 pause

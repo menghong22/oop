@@ -48,6 +48,7 @@ public class LoginDialog extends JDialog {
     private boolean loginSuccessful = false;
     private User loggedInUser = null;
     
+<<<<<<< HEAD
     // Variables for colors
     private static final Color BACKGROUND_1 = new Color(255, 248, 244);  // for background
     private static final Color BACKGROUND_2 = new Color(185, 196, 185);       // for buttons and titles
@@ -57,6 +58,16 @@ public class LoginDialog extends JDialog {
     private static final Color GREEN_HIGHLIGHT = new Color(107, 142, 35);  //green for success messages
     private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
     private static final Color DARK_BROWN = new Color(51, 33, 13);     //brown for titles and buttons
+=======
+    // Café branding colors
+    private static final Color CAFE_BROWN = new Color(101, 67, 33);    // Dark brown
+    private static final Color CAFE_CREAM = new Color(255, 248, 244);  // Warm cream
+    private static final Color CAFE_ACCENT = new Color(184, 134, 11);  // Golden accent
+    private static final Color INPUT_BACKGROUND = new Color(250, 242, 238);  //text field background
+    private static final Color RED_FADED = new Color(255, 218, 214);    //red background for error state
+    private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
+    private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
     
     /**
      * Constructor - Creates the login dialog.
@@ -65,16 +76,34 @@ public class LoginDialog extends JDialog {
      * @param context The application context with AuthController
      */
     public LoginDialog(JFrame parent, AppContext context) {
+<<<<<<< HEAD
         super(parent, "☕ Café POS System - Log in", true); // true = modal (blocks other windows)
+=======
+        super(parent, "☕ Café POS System - Login", true); // true = modal (blocks other windows)
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         this.context = context;
         
         // Build the UI
         initComponents();
         
         // Configure the dialog
+<<<<<<< HEAD
         setResizable(true);
         pack();                       // Size to fit content
         setLocationRelativeTo(null);  // Center on screen
+=======
+        setResizable(false);
+        pack();                       // Size to fit content
+        
+        // Show icon on windows taskbar during login
+        try {
+            setIconImage(new ImageIcon(getClass().getResource("/icons/logo.png")).getImage());
+        } catch (Exception e) {
+            System.err.println("❌ Error setting login icon: " + e.getMessage());
+        }
+
+        setLocationRelativeTo(null);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
     }
     
@@ -82,6 +111,7 @@ public class LoginDialog extends JDialog {
      * Creates and arranges all UI components.
      */
     private void initComponents() {
+<<<<<<< HEAD
         // main panel
         JPanel mainPanel = new JPanel(new BorderLayout(20, 20));
         mainPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
@@ -98,6 +128,24 @@ public class LoginDialog extends JDialog {
         JLabel subtitleLabel = new JLabel("Sign in to continue", JLabel.CENTER);
         subtitleLabel.setFont(new Font("Work Sans", Font.PLAIN, 14));
         subtitleLabel.setForeground(GRAY_TEXT);
+=======
+        // ===== MAIN PANEL =====
+        JPanel mainPanel = new JPanel(new BorderLayout(20, 20));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        mainPanel.setBackground(CAFE_CREAM);
+        
+        // ===== HEADER =====
+        JPanel headerPanel = new JPanel(new GridLayout(2, 1));
+        headerPanel.setBackground(CAFE_CREAM);
+        
+        JLabel titleLabel = new JLabel("☕ Café POS System", JLabel.CENTER);
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        titleLabel.setForeground(CAFE_BROWN);
+        
+        JLabel subtitleLabel = new JLabel("Please sign in to continue", JLabel.CENTER);
+        subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitleLabel.setForeground(Color.GRAY);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         
         headerPanel.add(titleLabel);
         headerPanel.add(subtitleLabel);
@@ -105,7 +153,11 @@ public class LoginDialog extends JDialog {
         
         // ===== FORM PANEL =====
         JPanel formPanel = new JPanel(new GridBagLayout());
+<<<<<<< HEAD
         formPanel.setBackground(BACKGROUND_1);
+=======
+        formPanel.setBackground(CAFE_CREAM);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(8, 5, 8, 5);
@@ -113,7 +165,11 @@ public class LoginDialog extends JDialog {
         // Username label
         JLabel usernameLabel = new JLabel("Username:");
         usernameLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
+<<<<<<< HEAD
         usernameLabel.setForeground(GRAY_TEXT);
+=======
+        usernameLabel.setForeground(CAFE_BROWN);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         gbc.gridx = 0; gbc.gridy = 0;
         formPanel.add(usernameLabel, gbc);
         
@@ -121,14 +177,21 @@ public class LoginDialog extends JDialog {
         usernameField = new JTextField(20);
         usernameField.setFont(new Font("Work Sans", Font.PLAIN, 14));
         usernameField.setPreferredSize(new Dimension(250, 35));
+<<<<<<< HEAD
         usernameField.setBackground(INPUT_BACKGROUND);
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         gbc.gridx = 1; gbc.gridy = 0;
         formPanel.add(usernameField, gbc);
         
         // Password label
         JLabel passwordLabel = new JLabel("Password:");
         passwordLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
+<<<<<<< HEAD
         passwordLabel.setForeground(GRAY_TEXT);
+=======
+        passwordLabel.setForeground(CAFE_BROWN);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         gbc.gridx = 0; gbc.gridy = 1;
         formPanel.add(passwordLabel, gbc);
         
@@ -136,7 +199,10 @@ public class LoginDialog extends JDialog {
         passwordField = new JPasswordField(20);
         passwordField.setFont(new Font("Work Sans", Font.PLAIN, 14));
         passwordField.setPreferredSize(new Dimension(250, 35));
+<<<<<<< HEAD
         passwordField.setBackground(INPUT_BACKGROUND);
+=======
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         gbc.gridx = 1; gbc.gridy = 1;
         formPanel.add(passwordField, gbc);
         
@@ -144,12 +210,20 @@ public class LoginDialog extends JDialog {
         
         // ===== BUTTON PANEL =====
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+<<<<<<< HEAD
         buttonPanel.setBackground(BACKGROUND_1);
+=======
+        buttonPanel.setBackground(CAFE_CREAM);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         
         // Login button
         loginButton = new JButton("🔐 Login");
         loginButton.setFont(new Font("Work Sans", Font.BOLD, 14));
+<<<<<<< HEAD
         loginButton.setBackground(DARK_BROWN);
+=======
+        loginButton.setBackground(CAFE_BROWN);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         loginButton.setForeground(Color.WHITE);
         loginButton.setFocusPainted(false);
         loginButton.setPreferredSize(new Dimension(120, 40));
@@ -169,11 +243,19 @@ public class LoginDialog extends JDialog {
         
         // ===== STATUS PANEL =====
         JPanel statusPanel = new JPanel(new BorderLayout());
+<<<<<<< HEAD
         statusPanel.setBackground(BACKGROUND_1);
         
         statusLabel = new JLabel(" ", JLabel.CENTER);
         statusLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
         statusLabel.setForeground(RED_HIGHLIGHT);
+=======
+        statusPanel.setBackground(CAFE_CREAM);
+        
+        statusLabel = new JLabel(" ", JLabel.CENTER);
+        statusLabel.setFont(new Font("Work Sans", Font.PLAIN, 12));
+        statusLabel.setForeground(Color.RED);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         
         loadingBar = new JProgressBar();
         loadingBar.setIndeterminate(true);
@@ -184,7 +266,11 @@ public class LoginDialog extends JDialog {
         
         // ===== ASSEMBLE =====
         JPanel southPanel = new JPanel(new BorderLayout());
+<<<<<<< HEAD
         southPanel.setBackground(BACKGROUND_1);
+=======
+        southPanel.setBackground(CAFE_CREAM);
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         southPanel.add(buttonPanel, BorderLayout.NORTH);
         southPanel.add(statusPanel, BorderLayout.SOUTH);
         
@@ -226,7 +312,11 @@ public class LoginDialog extends JDialog {
      * 4. On success → set loginSuccessful = true, close dialog
      * 5. On failure → show error message, re-enable button
      */
+<<<<<<< HEAD
     private void handleLogin( ActionEvent e) {
+=======
+    private void handleLogin(ActionEvent e) {
+>>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         // Get input values
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword());
