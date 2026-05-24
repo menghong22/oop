@@ -56,6 +56,8 @@ public class LoginDialog extends JDialog {
     private static final Color RED_FADED = new Color(255, 218, 214);    //red background for error state
     private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
     private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
+    private static final Font PLAIN12 = new Font("Segoe UI", Font.PLAIN, 12);
+    private static final Font PLAIN14 = new Font("Segoe UI", Font.PLAIN, 14);
     
     /**
      * Constructor - Creates the login dialog.
