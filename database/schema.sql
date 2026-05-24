@@ -96,7 +96,8 @@ CREATE INDEX idx_products_barcode ON products(barcode);
 CREATE INDEX idx_products_name ON products(name);
 CREATE INDEX idx_sales_date ON sales(sale_time);
 CREATE INDEX idx_sale_items_sale ON sale_items(sale_id);
-CREATE INDEX idx_inventory_product ON inventory_transactions(product_id
+CREATE INDEX idx_inventory_product ON inventory_transactions(product_id);
+
 -- ===== AUTO-UPDATE TIMESTAMP TRIGGER =====
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
@@ -174,3 +175,4 @@ INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id)
 ('Rice 1kg', '3001', 3.50, 2.00, 50, 5, 3),
 ('Bread', '3002', 1.20, 0.50, 30, 5, 3),
 ('Milk 1L', '3003', 2.20, 1.10, 40, 8, 3);
+

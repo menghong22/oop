@@ -22,8 +22,6 @@
 hs_err_pid*
 replay_pid*
 
-# ===== ADD THESE BELOW =====
-
 # Build output folder
 out/
 bin/

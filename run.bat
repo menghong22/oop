@@ -30,7 +30,15 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-echo Running...
+echo    Compilation successful!
+
+:: Copy icon resources into runtime classpath
+if exist "src\icons" xcopy /E /I /Y "src\icons" "bin\icons\" >nul
+
+echo [3/3] Starting Cafe POS System...
+echo ============================================
+echo.
+
 java -cp "bin;lib\*" com.posapp.Main
 
 pause

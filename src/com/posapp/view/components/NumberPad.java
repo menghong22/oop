@@ -1,13 +1,8 @@
 package com.posapp.view.components;
 
-<<<<<<< HEAD
-import java.awt.*;
-import javax.swing.*;
-=======
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 
 /**
  * On-screen number pad for touch-screen POS operations.
@@ -27,11 +22,7 @@ public class NumberPad extends JPanel {
         
         // Display
         JTextField display = new JTextField("0");
-<<<<<<< HEAD
-        display.setFont(new Font("Work Sans", Font.BOLD, 24));
-=======
         display.setFont(new Font("Segoe UI", Font.BOLD, 24));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         display.setHorizontalAlignment(JTextField.RIGHT);
         display.setEditable(false);
         display.setBackground(Color.WHITE);
@@ -50,11 +41,7 @@ public class NumberPad extends JPanel {
         
         for (String text : buttons) {
             JButton button = new JButton(text);
-<<<<<<< HEAD
-            button.setFont(new Font("Work Sans", Font.BOLD, 18));
-=======
             button.setFont(new Font("Segoe UI", Font.BOLD, 18));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             button.setFocusPainted(false);
             
             if (text.equals("C")) {

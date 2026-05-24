@@ -45,18 +45,6 @@ public class PasswordUtil {
      * @return true if password matches, false otherwise
      */
     public static boolean verify(String plainPassword, String storedHash) {
-<<<<<<< HEAD
-        try {
-            // BCrypt.checkpw extracts the salt from storedHash,
-            // hashes plainPassword with that same salt,
-            // and compares the results
-            return BCrypt.checkpw(plainPassword, storedHash);
-        } catch (Exception e) {
-            // If storedHash is corrupted or not a valid BCrypt hash
-            System.err.println("Error verifying password: " + e.getMessage());
-            return false;
-        }
-=======
         if (plainPassword == null || storedHash == null) {
             return false;
         }
@@ -79,7 +67,6 @@ public class PasswordUtil {
             System.err.println("Error verifying password: " + e.getMessage());
             return false;
         }
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
     }
     
     /**

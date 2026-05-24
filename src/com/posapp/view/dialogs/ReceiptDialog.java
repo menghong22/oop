@@ -6,22 +6,14 @@ import com.posapp.util.CurrencyUtil;
 import com.posapp.util.ReceiptPrinterUtil;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptData;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptLineItem;
-<<<<<<< HEAD
-=======
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 import java.awt.*;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-<<<<<<< HEAD
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-=======
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
 
 /**
  * Receipt Dialog - Displays receipt after a completed sale.
@@ -74,17 +66,6 @@ public class ReceiptDialog extends JDialog {
         headerPanel.setBackground(Color.WHITE);
         
         JLabel cafeLabel = new JLabel("☕ SIEM REAP CAFÉ", JLabel.CENTER);
-<<<<<<< HEAD
-        cafeLabel.setFont(new Font("Work Sans", Font.BOLD, 18));
-        cafeLabel.setForeground(CAFE_BROWN);
-        
-        JLabel addressLabel = new JLabel("123 Main Street, Siem Reap", JLabel.CENTER);
-        addressLabel.setFont(new Font("Work Sans", Font.PLAIN, 11));
-        addressLabel.setForeground(Color.GRAY);
-        
-        JLabel invoiceLabel = new JLabel("Invoice: " + sale.getInvoiceNumber(), JLabel.CENTER);
-        invoiceLabel.setFont(new Font("Work Sans", Font.BOLD, 14));
-=======
         cafeLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         cafeLabel.setForeground(CAFE_BROWN);
         
@@ -94,16 +75,11 @@ public class ReceiptDialog extends JDialog {
         
         JLabel invoiceLabel = new JLabel("Invoice: " + sale.getInvoiceNumber(), JLabel.CENTER);
         invoiceLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
         JLabel dateLabel = new JLabel(sdf.format(sale.getSaleTime() != null ? 
             sale.getSaleTime() : new Date()), JLabel.CENTER);
-<<<<<<< HEAD
-        dateLabel.setFont(new Font("Work Sans", Font.PLAIN, 11));
-=======
         dateLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         dateLabel.setForeground(Color.GRAY);
         
         headerPanel.add(cafeLabel);
@@ -139,11 +115,7 @@ public class ReceiptDialog extends JDialog {
             itemRow.setBackground(Color.WHITE);
             
             JLabel nameLabel = new JLabel(item.getProductName());
-<<<<<<< HEAD
-            nameLabel.setFont(new Font("Work Sans", Font.PLAIN, 13));
-=======
             nameLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
             
             JPanel itemDetails = new JPanel(new GridLayout(1, 3));
             itemDetails.setBackground(Color.WHITE);
@@ -178,20 +150,12 @@ public class ReceiptDialog extends JDialog {
         gbc.gridy = 3;
         gbc.gridx = 0;
         JLabel paymentLabel = new JLabel("Payment:");
-<<<<<<< HEAD
-        paymentLabel.setFont(new Font("Work Sans", Font.PLAIN, 13));
-=======
         paymentLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         totalsPanel.add(paymentLabel, gbc);
         
         gbc.gridx = 1;
         JLabel paymentValue = new JLabel(sale.getPaymentMethod().toUpperCase());
-<<<<<<< HEAD
-        paymentValue.setFont(new Font("Work Sans", Font.PLAIN, 13));
-=======
         paymentValue.setFont(new Font("Segoe UI", Font.PLAIN, 13));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         totalsPanel.add(paymentValue, gbc);
         
         if ("cash".equalsIgnoreCase(sale.getPaymentMethod())) {
@@ -206,22 +170,14 @@ public class ReceiptDialog extends JDialog {
         buttonPanel.setBackground(Color.WHITE);
         
         JButton printButton = new JButton("🖨️ Print Receipt");
-<<<<<<< HEAD
-        printButton.setFont(new Font("Work Sans", Font.BOLD, 14));
-=======
         printButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         printButton.setBackground(CAFE_BROWN);
         printButton.setForeground(Color.WHITE);
         printButton.setFocusPainted(false);
         printButton.addActionListener(e -> printReceipt());
         
         JButton closeButton = new JButton("✅ Close");
-<<<<<<< HEAD
-        closeButton.setFont(new Font("Work Sans", Font.PLAIN, 14));
-=======
         closeButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         closeButton.addActionListener(e -> dispose());
         
         buttonPanel.add(printButton);
@@ -240,20 +196,12 @@ public class ReceiptDialog extends JDialog {
         gbc.gridy = row;
         gbc.gridx = 0;
         JLabel labelComp = new JLabel(label);
-<<<<<<< HEAD
-        labelComp.setFont(new Font("Work Sans", isBold ? Font.BOLD : Font.PLAIN, isBold ? 16 : 13));
-=======
         labelComp.setFont(new Font("Segoe UI", isBold ? Font.BOLD : Font.PLAIN, isBold ? 16 : 13));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         panel.add(labelComp, gbc);
         
         gbc.gridx = 1;
         JLabel valueComp = new JLabel(CurrencyUtil.format(value));
-<<<<<<< HEAD
-        valueComp.setFont(new Font("Work Sans", isBold ? Font.BOLD : Font.PLAIN, isBold ? 16 : 13));
-=======
         valueComp.setFont(new Font("Segoe UI", isBold ? Font.BOLD : Font.PLAIN, isBold ? 16 : 13));
->>>>>>> d80bd0f2e2be2e076fa5840c4fb15baf635bb8b4
         valueComp.setHorizontalAlignment(JLabel.RIGHT);
         if (isBold) {
             valueComp.setForeground(CAFE_BROWN);
