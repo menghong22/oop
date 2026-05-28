@@ -63,6 +63,13 @@ public class POSPanel extends JPanel {
     private JButton removeBtn;
     private JButton clearCartBtn;
     
+    // ===== MENU DETAIL PANEL: Product Details & Options =====
+    private JLabel productImageLabel;
+    private JLabel productNameLabel;
+    private JComboBox<String> sugarComboBox;
+    private JComboBox<String> iceComboBox;
+    private JComboBox<String> sizeComboBox;
+    
     // ===== RIGHT PANEL: Totals & Checkout =====
     private JLabel subtotalLabel;
     private JLabel taxLabel;
@@ -192,13 +199,20 @@ public class POSPanel extends JPanel {
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
         
-        // Double-click to add to cart
+        // Double-click to add to cart, single click to show details
         productList.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     addSelectedProductToCart();
                 }
+            }
+        });
+        
+        // Single click to update menu detail panel
+        productList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateMenuDetailPanel();
             }
         });
         
@@ -441,24 +455,158 @@ public class POSPanel extends JPanel {
             CAFE_BROWN
         ));
         
-        // Placeholder content area
+        // ===== CONTENT PANEL =====
         JPanel contentPanel = new JPanel(new GridBagLayout());
-        contentPanel.setBackground(CAFE_CREAM);
-        contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contentPanel.setBackground(Color.WHITE);
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.insets = new Insets(10, 10, 10, 10);
         
-        JLabel placeholderLabel = new JLabel("Select a product to view details");
-        placeholderLabel.setFont(PLAIN16);
-        placeholderLabel.setForeground(Color.GRAY);
+        // ===== PRODUCT IMAGE =====
+        productImageLabel = new JLabel("📸");
+        productImageLabel.setFont(new Font("Segoe UI", Font.BOLD, 80));
+        productImageLabel.setHorizontalAlignment(JLabel.CENTER);
+        productImageLabel.setBackground(CAFE_CREAM);
+        productImageLabel.setOpaque(true);
+        productImageLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2));
+        productImageLabel.setPreferredSize(new Dimension(150, 150));
         
-        contentPanel.add(placeholderLabel, gbc);
-        panel.add(contentPanel, BorderLayout.CENTER);
+        gbc.gridwidth = 2;
+        gbc.gridy = 0;
+        contentPanel.add(productImageLabel, gbc);
+        
+        // ===== PRODUCT NAME =====
+        productNameLabel = new JLabel("Select a product");
+        productNameLabel.setFont(BOLD16);
+        productNameLabel.setHorizontalAlignment(JLabel.CENTER);
+        productNameLabel.setForeground(CAFE_BROWN);
+        
+        gbc.gridy = 1;
+        contentPanel.add(productNameLabel, gbc);
+        
+        // ===== SEPARATOR =====
+        JSeparator separator1 = new JSeparator();
+        gbc.gridy = 2;
+        contentPanel.add(separator1, gbc);
+        
+        // ===== SUGAR OPTION =====
+        gbc.gridwidth = 1;
+        JLabel sugarLabel = new JLabel("Sugar Level:");
+        sugarLabel.setFont(BOLD12);
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        contentPanel.add(sugarLabel, gbc);
+        
+        sugarComboBox = new JComboBox<>(new String[]{"25%", "50%", "75%", "100%"});
+        sugarComboBox.setFont(PLAIN12);
+        sugarComboBox.setSelectedIndex(3); // Default to 100%
+        gbc.gridx = 1;
+        contentPanel.add(sugarComboBox, gbc);
+        
+        // ===== ICE OPTION =====
+        JLabel iceLabel = new JLabel("Ice Level:");
+        iceLabel.setFont(BOLD12);
+        gbc.gridy = 4;
+        gbc.gridx = 0;
+        contentPanel.add(iceLabel, gbc);
+        
+        iceComboBox = new JComboBox<>(new String[]{"None", "Less", "Normal"});
+        iceComboBox.setFont(PLAIN12);
+        iceComboBox.setSelectedIndex(2); // Default to Normal
+        gbc.gridx = 1;
+        contentPanel.add(iceComboBox, gbc);
+        
+        // ===== SIZE OPTION =====
+        JLabel sizeLabel = new JLabel("Size:");
+        sizeLabel.setFont(BOLD12);
+        gbc.gridy = 5;
+        gbc.gridx = 0;
+        contentPanel.add(sizeLabel, gbc);
+        
+        sizeComboBox = new JComboBox<>(new String[]{"S", "M", "L", "XL"});
+        sizeComboBox.setFont(PLAIN12);
+        sizeComboBox.setSelectedIndex(1); // Default to M
+        gbc.gridx = 1;
+        contentPanel.add(sizeComboBox, gbc);
+        
+        // ===== SEPARATOR =====
+        JSeparator separator2 = new JSeparator();
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
+        contentPanel.add(separator2, gbc);
+        
+        // ===== ADD TO CART WITH OPTIONS BUTTON =====
+        JButton addWithOptionsBtn = new JButton("➕ Add to Cart");
+        addWithOptionsBtn.setFont(BOLD12);
+        addWithOptionsBtn.setBackground(CAFE_GREEN);
+        addWithOptionsBtn.setForeground(Color.WHITE);
+        addWithOptionsBtn.setFocusPainted(false);
+        addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart());
+        
+        gbc.gridy = 7;
+        gbc.gridwidth = 2;
+        contentPanel.add(addWithOptionsBtn, gbc);
+        
+        // Add content panel to scroll pane
+        JScrollPane scrollPane = new JScrollPane(contentPanel);
+        scrollPane.setBackground(Color.WHITE);
+        panel.add(scrollPane, BorderLayout.CENTER);
         
         return panel;
+    }
+    
+    /**
+     * Updates the menu detail panel when a product is selected.
+     */
+    private void updateMenuDetailPanel() {
+        int selectedIndex = productList.getSelectedIndex();
+        
+        if (selectedIndex < 0) {
+            // No product selected - show placeholder
+            productImageLabel.setText("📸");
+            productNameLabel.setText("Select a product");
+            sugarComboBox.setSelectedIndex(3);
+            iceComboBox.setSelectedIndex(2);
+            sizeComboBox.setSelectedIndex(1);
+            return;
+        }
+        
+        Product selectedProduct = currentProducts.get(selectedIndex);
+        
+        // Update product name
+        productNameLabel.setText(selectedProduct.getName());
+        
+        // Update product image (placeholder with emoji based on category)
+        String emoji = getProductEmoji(selectedProduct.getName());
+        productImageLabel.setText(emoji);
+        
+        // Reset options to defaults
+        sugarComboBox.setSelectedIndex(3); // 100%
+        iceComboBox.setSelectedIndex(2);   // Normal
+        sizeComboBox.setSelectedIndex(1);  // M
+    }
+    
+    /**
+     * Returns an emoji based on the product name for visual representation.
+     */
+    private String getProductEmoji(String productName) {
+        String lower = productName.toLowerCase();
+        
+        if (lower.contains("cold") || lower.contains("iced")) {
+            return "🧊";
+        } else if (lower.contains("frappe") || lower.contains("blended")) {
+            return "🍧";
+        } else if (lower.contains("hot") || lower.contains("coffee") || lower.contains("tea")) {
+            return "☕";
+        } else if (lower.contains("soda") || lower.contains("cola")) {
+            return "🥤";
+        } else {
+            return "🍹";
+        }
     }
     
     // ===== PRODUCT LOADING METHODS =====
