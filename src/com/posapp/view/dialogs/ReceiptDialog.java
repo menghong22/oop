@@ -6,14 +6,13 @@ import com.posapp.util.CurrencyUtil;
 import com.posapp.util.ReceiptPrinterUtil;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptData;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptLineItem;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 /**
  * Receipt Dialog - Displays receipt after a completed sale.
@@ -27,7 +26,7 @@ import java.util.List;
  * This dialog shows a nicely formatted receipt and offers
  * a "Print" button to send it to the thermal printer.
  * 
- * @author POS Team
+ * @author Eang Mengly - Frontend Developer
  */
 public class ReceiptDialog extends JDialog {
     

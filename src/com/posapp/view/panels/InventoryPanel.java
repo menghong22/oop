@@ -2,17 +2,14 @@ package com.posapp.view.panels;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.ProductTableModel;
 import com.posapp.view.dialogs.AddProductDialog;
 import com.posapp.view.dialogs.EditProductDialog;
-
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
-import java.awt.*;
-import java.util.List;
 
 /**
  * Inventory Panel - Product management screen.
@@ -27,7 +24,7 @@ import java.util.List;
  * 
  * This panel provides all those functions in one screen.
  * 
- * @author POS Team
+ * @author Eang Mengly - Frontend Developer
  */
 public class InventoryPanel extends JPanel {
     

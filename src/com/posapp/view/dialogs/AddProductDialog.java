@@ -2,17 +2,15 @@ package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import com.posapp.util.CurrencyUtil;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.math.BigDecimal;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 /**
  * Dialog for adding a new product to the menu.
  * 
- * @author POS Team
+ * @author Eang Mengly - Frontend Developer
  */
 public class AddProductDialog extends JDialog {
     

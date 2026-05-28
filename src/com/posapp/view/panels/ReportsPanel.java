@@ -14,7 +14,7 @@ import javax.swing.border.TitledBorder;
 /**
  * Reports Panel - Sales analytics and reporting.
  * 
- * @author POS Team
+ * @author Eang Mengly - Frontend Developer
  */
 public class ReportsPanel extends JPanel {
     

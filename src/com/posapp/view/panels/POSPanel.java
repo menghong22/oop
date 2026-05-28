@@ -3,22 +3,19 @@ package com.posapp.view.panels;
 import com.posapp.AppContext;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
-import com.posapp.model.SaleItem;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
 import com.posapp.view.components.NumberPad;
 import com.posapp.view.dialogs.PaymentDialog;
 import com.posapp.view.dialogs.ReceiptDialog;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
-import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 
 /**
  * POS Panel - The main order-taking screen.
@@ -45,7 +42,7 @@ import java.util.List;
  * │             │  Remove Btn  │             │
  * └─────────────┴──────────────┴─────────────┘
  * 
- * @author Chin Menghong - Team Leader
+ * @author Eang Mengly - Frontend Developer
  */
 public class POSPanel extends JPanel {
     
@@ -107,15 +104,22 @@ public class POSPanel extends JPanel {
         JPanel middlePanel = createMiddlePanel();   // Cart table
         JPanel rightPanel = createRightPanel();     // Totals & checkout
         
-        // Use a split pane for the cart area
-        JSplitPane cartSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, middlePanel, rightPanel);
-        cartSplitPane.setDividerLocation(450);
-        cartSplitPane.setResizeWeight(0.7);
+        // Create the menu detail panel
+        JPanel menuDetailPanel = createMenuDetailPanel();
         
-        // Assemble the layout
+        // Split middle and menu detail (20% and 40% respectively)
+        JSplitPane middleSplitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, middlePanel, menuDetailPanel);
+        middleSplitPane.setResizeWeight(1.0/3.0);  // 1/3 for middle (20%), 2/3 for menu detail (40%)
+        
+        // Split (middle+detail) with right panel (60% and 10% respectively)
+        JSplitPane rightSideSplitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, middleSplitPane, rightPanel);
+        rightSideSplitPane.setResizeWeight(6.0/7.0);  // 6/7 for middle+detail, 1/7 for right (10%)
+        
+        // Assemble the main layout
         JSplitPane mainSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, leftPanel, cartSplitPane);
+            JSplitPane.HORIZONTAL_SPLIT, leftPanel, rightSideSplitPane);
         mainSplitPane.setDividerLocation(280);
         mainSplitPane.setResizeWeight(0.3);
         
@@ -418,6 +422,41 @@ public class POSPanel extends JPanel {
         checkoutPanel.add(voidButton);
         
         panel.add(checkoutPanel, BorderLayout.SOUTH);
+        
+        return panel;
+    }
+    
+    /**
+     * Creates the MENU DETAIL PANEL: Shows details about selected products.
+     */
+    private JPanel createMenuDetailPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(CAFE_BROWN, 1),
+            "📋 Product Details",
+            TitledBorder.LEFT,
+            TitledBorder.TOP,
+            BOLD14,
+            CAFE_BROWN
+        ));
+        
+        // Placeholder content area
+        JPanel contentPanel = new JPanel(new GridBagLayout());
+        contentPanel.setBackground(CAFE_CREAM);
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.insets = new Insets(10, 10, 10, 10);
+        
+        JLabel placeholderLabel = new JLabel("Select a product to view details");
+        placeholderLabel.setFont(PLAIN16);
+        placeholderLabel.setForeground(Color.GRAY);
+        
+        contentPanel.add(placeholderLabel, gbc);
+        panel.add(contentPanel, BorderLayout.CENTER);
         
         return panel;
     }

@@ -1,13 +1,12 @@
 package com.posapp.view.dialogs;
 
 import com.posapp.util.CurrencyUtil;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 /**
  * Payment Dialog - Handles cash and card payment input.
@@ -19,7 +18,7 @@ import java.math.BigDecimal;
  * 
  * This dialog collects that information before completing the sale.
  * 
- * @author POS Team
+ * @author Eang Mengly - Frontend Developer
  */
 public class PaymentDialog extends JDialog {
     
