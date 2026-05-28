@@ -536,6 +536,7 @@ public class POSPanel extends JPanel {
         // ===== SEPARATOR =====
         JSeparator separator2 = new JSeparator();
         gbc.gridy = 6;
+        gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(separator2, gbc);
         
@@ -548,6 +549,7 @@ public class POSPanel extends JPanel {
         addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart());
         
         gbc.gridy = 7;
+        gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(addWithOptionsBtn, gbc);
         
