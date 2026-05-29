@@ -13,10 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
 
-/**
- * PostgreSQL implementation of SaleDAO.
- * Uses HikariCP connection pool from AppContext.
- */
 public class PostgresSaleDAO implements SaleDAO {
     
     private final DataSource dataSource;
@@ -47,7 +43,7 @@ public class PostgresSaleDAO implements SaleDAO {
                 
                 conn.commit();
                 
-                System.out.println("✅ Sale saved: " + invoiceNumber + 
+                System.out.println("Sale saved: " + invoiceNumber + 
                     " | Items: " + sale.getItems().size() + 
                     " | Total: $" + sale.getTotal());
                 

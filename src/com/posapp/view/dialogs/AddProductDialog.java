@@ -2,22 +2,21 @@ package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import java.awt.*;
-import java.math.BigDecimal;
+import com.posapp.util.CurrencyUtil;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 /**
  * Dialog for adding a new product to the menu.
  * 
- * @author Eang Mengly - Frontend Developer
+ * @author POS Team
  */
 public class AddProductDialog extends JDialog {
     
     private final AppContext context;
     private boolean productAdded = false;
     
-    // Form fields
     private JTextField nameField;
     private JTextField priceField;
     private JTextField costField;
@@ -42,20 +41,17 @@ public class AddProductDialog extends JDialog {
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
         mainPanel.setBackground(Color.WHITE);
         
-        // Title
-        JLabel titleLabel = new JLabel("➕ Add New Product", JLabel.CENTER);
+        JLabel titleLabel = new JLabel("Add New Product", JLabel.CENTER);
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         titleLabel.setForeground(CAFE_BROWN);
         mainPanel.add(titleLabel, BorderLayout.NORTH);
         
-        // Form
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(8, 5, 8, 5);
         
-        // Name
         gbc.gridx = 0; gbc.gridy = 0;
         formPanel.add(createLabel("Product Name:"), gbc);
         gbc.gridx = 1;
@@ -63,7 +59,6 @@ public class AddProductDialog extends JDialog {
         nameField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         formPanel.add(nameField, gbc);
         
-        // Price
         gbc.gridx = 0; gbc.gridy = 1;
         formPanel.add(createLabel("Price ($):"), gbc);
         gbc.gridx = 1;
@@ -71,7 +66,6 @@ public class AddProductDialog extends JDialog {
         priceField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         formPanel.add(priceField, gbc);
         
-        // Cost
         gbc.gridx = 0; gbc.gridy = 2;
         formPanel.add(createLabel("Cost ($):"), gbc);
         gbc.gridx = 1;
@@ -79,7 +73,6 @@ public class AddProductDialog extends JDialog {
         costField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         formPanel.add(costField, gbc);
         
-        // Stock
         gbc.gridx = 0; gbc.gridy = 3;
         formPanel.add(createLabel("Initial Stock:"), gbc);
         gbc.gridx = 1;
@@ -87,7 +80,6 @@ public class AddProductDialog extends JDialog {
         stockField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         formPanel.add(stockField, gbc);
         
-        // Category
         gbc.gridx = 0; gbc.gridy = 4;
         formPanel.add(createLabel("Category:"), gbc);
         gbc.gridx = 1;
@@ -99,18 +91,17 @@ public class AddProductDialog extends JDialog {
         
         mainPanel.add(formPanel, BorderLayout.CENTER);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         buttonPanel.setBackground(Color.WHITE);
         
-        JButton saveButton = new JButton("💾 Save Product");
+        JButton saveButton = new JButton("Save Product");
         saveButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
         saveButton.setBackground(CAFE_GREEN);
         saveButton.setForeground(Color.WHITE);
         saveButton.setFocusPainted(false);
         saveButton.addActionListener(e -> saveProduct());
         
-        JButton cancelButton = new JButton("❌ Cancel");
+        JButton cancelButton = new JButton("Cancel");
         cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         cancelButton.addActionListener(e -> dispose());
         
@@ -131,7 +122,6 @@ public class AddProductDialog extends JDialog {
     
     private void saveProduct() {
         try {
-            // Validate
             String name = nameField.getText().trim();
             if (name.isEmpty()) {
                 showError("Product name is required!");
@@ -155,11 +145,9 @@ public class AddProductDialog extends JDialog {
             
             int categoryId = categoryCombo.getSelectedIndex() + 1;
             
-            // Create product
             Product product = new Product(name, price, stock, categoryId);
             product.setCost(cost);
             
-            // Save
             context.getInventoryController().addProduct(product);
             
             productAdded = true;

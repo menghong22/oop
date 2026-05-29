@@ -5,9 +5,6 @@ import com.posapp.model.User;
 import com.posapp.util.PasswordUtil;
 import java.util.Optional;
 
-/**
- * Controller for authentication operations (login, logout, permissions).
- */
 public class AuthController {
     
     private final UserDAO userDAO;
@@ -18,9 +15,6 @@ public class AuthController {
         this.currentUser = null;
     }
     
-    /**
-     * Attempts to log in a user with the given credentials.
-     */
     public User login(String username, String password) throws AuthException {
         
         if (username == null || username.trim().isEmpty()) {

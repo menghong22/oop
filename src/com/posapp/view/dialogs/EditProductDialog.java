@@ -2,15 +2,15 @@ package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import java.awt.*;
-import java.math.BigDecimal;
+import com.posapp.util.CurrencyUtil;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 /**
  * Dialog for editing an existing product.
  * 
- * @author Eang Mengly - Frontend Developer
+ * @author POS Team
  */
 public class EditProductDialog extends JDialog {
     
@@ -44,7 +44,7 @@ public class EditProductDialog extends JDialog {
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
         mainPanel.setBackground(Color.WHITE);
         
-        JLabel titleLabel = new JLabel("✏️ Edit Product", JLabel.CENTER);
+        JLabel titleLabel = new JLabel("Edit Product", JLabel.CENTER);
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         titleLabel.setForeground(CAFE_BROWN);
         mainPanel.add(titleLabel, BorderLayout.NORTH);
@@ -97,14 +97,14 @@ public class EditProductDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         buttonPanel.setBackground(Color.WHITE);
         
-        JButton saveButton = new JButton("💾 Update Product");
+        JButton saveButton = new JButton("Update Product");
         saveButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
         saveButton.setBackground(CAFE_GREEN);
         saveButton.setForeground(Color.WHITE);
         saveButton.setFocusPainted(false);
         saveButton.addActionListener(e -> saveProduct());
         
-        JButton cancelButton = new JButton("❌ Cancel");
+        JButton cancelButton = new JButton("Cancel");
         cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         cancelButton.addActionListener(e -> dispose());
         

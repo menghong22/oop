@@ -18,16 +18,14 @@ import javax.swing.border.EmptyBorder;
  * 
  * This dialog collects that information before completing the sale.
  * 
- * @author Eang Mengly - Frontend Developer
+ * @author POS Team
  */
 public class PaymentDialog extends JDialog {
     
-    // Payment details
     private boolean paymentConfirmed = false;
     private BigDecimal amountPaid = BigDecimal.ZERO;
     private String cardLast4Digits = "";
     
-    // UI Components
     private JTextField amountField;
     private JTextField cardField;
     private JLabel totalLabel;
@@ -38,46 +36,30 @@ public class PaymentDialog extends JDialog {
     private final BigDecimal total;
     private final boolean isCash;
     
-    // Café colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
     
-    /**
-     * Constructor.
-     * 
-     * @param parent The parent frame
-     * @param title Dialog title
-     * @param total The total amount to pay
-     * @param isCash true for cash payment, false for card
-     */
     public PaymentDialog(JFrame parent, String title, BigDecimal total, boolean isCash) {
         super(parent, title, true);
         this.total = total;
         this.isCash = isCash;
         
         initComponents();
-        
         setResizable(false);
         pack();
         setLocationRelativeTo(parent);
     }
     
-    /**
-     * Builds the payment dialog UI.
-     */
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
         mainPanel.setBorder(new EmptyBorder(25, 30, 25, 30));
         mainPanel.setBackground(Color.WHITE);
         
-        // ===== HEADER =====
-        JLabel headerLabel = new JLabel(isCash ? "💵 Cash Payment" : "💳 Card Payment", 
-                                         JLabel.CENTER);
+        JLabel headerLabel = new JLabel(isCash ? "Cash Payment" : "Card Payment", JLabel.CENTER);
         headerLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
         headerLabel.setForeground(CAFE_BROWN);
         mainPanel.add(headerLabel, BorderLayout.NORTH);
         
-        // ===== TOTAL DISPLAY =====
         JPanel totalPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         totalPanel.setBackground(Color.WHITE);
         
@@ -91,7 +73,6 @@ public class PaymentDialog extends JDialog {
         totalPanel.add(totalTitleLabel);
         totalPanel.add(totalLabel);
         
-        // ===== INPUT PANEL =====
         JPanel inputPanel = new JPanel(new GridBagLayout());
         inputPanel.setBackground(Color.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
@@ -99,7 +80,6 @@ public class PaymentDialog extends JDialog {
         gbc.insets = new Insets(10, 5, 10, 5);
         
         if (isCash) {
-            // === CASH PAYMENT ===
             JLabel amountLabel = new JLabel("Amount Received: $");
             amountLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
             
@@ -107,7 +87,6 @@ public class PaymentDialog extends JDialog {
             amountField.setFont(new Font("Segoe UI", Font.PLAIN, 18));
             amountField.setHorizontalAlignment(JTextField.RIGHT);
             
-            // Auto-calculate change as user types
             amountField.addKeyListener(new KeyAdapter() {
                 @Override
                 public void keyReleased(KeyEvent e) {
@@ -132,12 +111,7 @@ public class PaymentDialog extends JDialog {
             gbc.gridx = 1;
             inputPanel.add(changeLabel, gbc);
             
-            // Pre-fill with total amount for convenience
-            amountField.setText(total.toString());
-            calculateChange();
-            
         } else {
-            // === CARD PAYMENT ===
             JLabel cardLabel = new JLabel("Card Last 4 Digits:");
             cardLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
             
@@ -145,7 +119,6 @@ public class PaymentDialog extends JDialog {
             cardField.setFont(new Font("Segoe UI", Font.PLAIN, 18));
             cardField.setHorizontalAlignment(JTextField.CENTER);
             
-            // Limit to 4 digits
             cardField.addKeyListener(new KeyAdapter() {
                 @Override
                 public void keyTyped(KeyEvent e) {
@@ -162,26 +135,30 @@ public class PaymentDialog extends JDialog {
             inputPanel.add(cardField, gbc);
         }
         
-        // ===== BUTTONS =====
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        buttonPanel.setBackground(Color.WHITE);
-        
-        confirmButton = new JButton(isCash ? "✅ Complete Sale" : "✅ Process Payment");
+        // ===== CREATE BUTTONS FIRST =====
+        confirmButton = new JButton(isCash ? "Complete Sale" : "Process Payment");
         confirmButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
         confirmButton.setBackground(CAFE_GREEN);
         confirmButton.setForeground(Color.WHITE);
         confirmButton.setFocusPainted(false);
         confirmButton.addActionListener(e -> confirmPayment());
         
-        cancelButton = new JButton("❌ Cancel");
+        cancelButton = new JButton("Cancel");
         cancelButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         cancelButton.setBackground(Color.LIGHT_GRAY);
         cancelButton.addActionListener(e -> dispose());
         
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        buttonPanel.setBackground(Color.WHITE);
         buttonPanel.add(confirmButton);
         buttonPanel.add(cancelButton);
         
-        // ===== ASSEMBLE =====
+        // ===== NOW it's safe to call calculateChange() =====
+        if (isCash) {
+            amountField.setText(total.toString());
+            calculateChange();  // ✅ confirmButton exists now!
+        }
+        
         JPanel centerPanel = new JPanel(new BorderLayout(15, 15));
         centerPanel.setBackground(Color.WHITE);
         centerPanel.add(totalPanel, BorderLayout.NORTH);
@@ -193,9 +170,6 @@ public class PaymentDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
-    /**
-     * Calculates change for cash payments.
-     */
     private void calculateChange() {
         try {
             BigDecimal received = new BigDecimal(amountField.getText());
@@ -217,9 +191,6 @@ public class PaymentDialog extends JDialog {
         }
     }
     
-    /**
-     * Validates and confirms the payment.
-     */
     private void confirmPayment() {
         if (isCash) {
             try {
@@ -243,7 +214,6 @@ public class PaymentDialog extends JDialog {
                     JOptionPane.WARNING_MESSAGE);
             }
         } else {
-            // Card payment
             String digits = cardField.getText().trim();
             
             if (digits.length() != 4) {
@@ -255,13 +225,11 @@ public class PaymentDialog extends JDialog {
             }
             
             cardLast4Digits = digits;
-            amountPaid = total; // Card pays exact amount
+            amountPaid = total;
             paymentConfirmed = true;
             dispose();
         }
     }
-    
-    // ===== GETTERS =====
     
     public boolean isPaymentConfirmed() {
         return paymentConfirmed;

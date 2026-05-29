@@ -6,16 +6,13 @@ import com.posapp.model.Sale;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
-import com.posapp.view.components.NumberPad;
 import com.posapp.view.dialogs.PaymentDialog;
 import com.posapp.view.dialogs.ReceiptDialog;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
+import java.util.List;
 
 /**
  * POS Panel - The main order-taking screen.
@@ -42,20 +39,18 @@ import javax.swing.border.TitledBorder;
  * │             │  Remove Btn  │             │
  * └─────────────┴──────────────┴─────────────┘
  * 
- * @author Eang Mengly - Frontend Developer
+ * @author Chin Menghong - Team Leader
  */
 public class POSPanel extends JPanel {
     
     private final AppContext context;
     
-    // ===== LEFT PANEL: Product Selection =====
     private JTextField searchField;
     private JPanel categoryButtonPanel;
     private JList<String> productList;
     private DefaultListModel<String> productListModel;
-    private java.util.List<Product> currentProducts;  // Stores actual Product objects
+    private java.util.List<Product> currentProducts;
     
-    // ===== MIDDLE PANEL: Cart =====
     private JTable cartTable;
     private CartTableModel cartTableModel;
     private JButton increaseBtn;
@@ -70,7 +65,6 @@ public class POSPanel extends JPanel {
     private JComboBox<String> iceComboBox;
     private JComboBox<String> sizeComboBox;
     
-    // ===== RIGHT PANEL: Totals & Checkout =====
     private JLabel subtotalLabel;
     private JLabel taxLabel;
     private JLabel totalLabel;
@@ -79,10 +73,6 @@ public class POSPanel extends JPanel {
     private JButton cardButton;
     private JButton voidButton;
     
-    // ===== Number Pad (optional on-screen keypad) =====
-    private NumberPad numberPad;
-    
-    // Café colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_CREAM = new Color(255, 248, 231);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
@@ -95,9 +85,6 @@ public class POSPanel extends JPanel {
     private static final Font PLAIN14 = new Font("Segoe UI", Font.PLAIN, 14);
     private static final Font PLAIN16 = new Font("Segoe UI", Font.PLAIN, 16);
     
-    /**
-     * Constructor - Builds the complete POS screen.
-     */
     public POSPanel(AppContext context) {
         this.context = context;
         this.currentProducts = new java.util.ArrayList<>();
@@ -106,25 +93,17 @@ public class POSPanel extends JPanel {
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setBackground(Color.WHITE);
         
-        // Build the three main sections
-        JPanel leftPanel = createLeftPanel();      // Product search & selection
-        JPanel middlePanel = createMiddlePanel();   // Cart table
-        JPanel rightPanel = createRightPanel();     // Totals & checkout
+        JPanel leftPanel = createLeftPanel();
+        JPanel middlePanel = createMiddlePanel();
+        JPanel rightPanel = createRightPanel();
         
-        // Create the menu detail panel
-        JPanel menuDetailPanel = createMenuDetailPanel();
+        // Use a split pane for the cart area
+        JSplitPane cartSplitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, middlePanel, rightPanel);
+        cartSplitPane.setDividerLocation(450);
+        cartSplitPane.setResizeWeight(0.7);
         
-        // Split middle and menu detail (20% and 40% respectively)
-        JSplitPane middleSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, middlePanel, menuDetailPanel);
-        middleSplitPane.setResizeWeight(1.0/3.0);  // 1/3 for middle (20%), 2/3 for menu detail (40%)
-        
-        // Split (middle+detail) with right panel (60% and 10% respectively)
-        JSplitPane rightSideSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, middleSplitPane, rightPanel);
-        rightSideSplitPane.setResizeWeight(6.0/7.0);  // 6/7 for middle+detail, 1/7 for right (10%)
-        
-        // Assemble the main layout
+        // Assemble the layout
         JSplitPane mainSplitPane = new JSplitPane(
             JSplitPane.HORIZONTAL_SPLIT, leftPanel, rightSideSplitPane);
         mainSplitPane.setDividerLocation(280);
@@ -132,35 +111,29 @@ public class POSPanel extends JPanel {
         
         add(mainSplitPane, BorderLayout.CENTER);
         
-        // Load products on startup
         refreshProductList();
     }
     
-    /**
-     * Creates the LEFT PANEL: Search bar, categories, and product list.
-     */
     private JPanel createLeftPanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
-            "☕ Menu",
+            "Menu",
             TitledBorder.LEFT,
             TitledBorder.TOP,
             BOLD14,
             CAFE_BROWN
         ));
         
-        // ===== SEARCH BAR =====
         JPanel searchPanel = new JPanel(new BorderLayout(5, 0));
         searchPanel.setBackground(Color.WHITE);
         
         searchField = new JTextField();
         searchField.setFont(PLAIN14);
         searchField.setPreferredSize(new Dimension(200, 35));
-        searchField.putClientProperty("JTextField.placeholderText", "🔍 Search drinks...");
+        searchField.putClientProperty("JTextField.placeholderText", "Search drinks...");
         
-        // Real-time search as user types
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
@@ -175,15 +148,13 @@ public class POSPanel extends JPanel {
         
         searchPanel.add(searchField, BorderLayout.CENTER);
         
-        // ===== CATEGORY BUTTONS =====
         categoryButtonPanel = new JPanel(new GridLayout(2, 2, 5, 5));
         categoryButtonPanel.setBackground(Color.WHITE);
         
-        // Category buttons with café-themed colors
-        addCategoryButton(categoryButtonPanel, "🧊 Cold Drinks", new Color(33, 150, 243), 1);
-        addCategoryButton(categoryButtonPanel, "☕ Hot Drinks", new Color(211, 47, 47), 2);
-        addCategoryButton(categoryButtonPanel, "🍧 Frappe", new Color(156, 39, 176), 3);
-        addCategoryButton(categoryButtonPanel, "🥤 Soda", new Color(76, 175, 80), 4);
+        addCategoryButton(categoryButtonPanel, "Cold Drinks", new Color(33, 150, 243), 1);
+        addCategoryButton(categoryButtonPanel, "Hot Drinks", new Color(211, 47, 47), 2);
+        addCategoryButton(categoryButtonPanel, "Frappe", new Color(156, 39, 176), 3);
+        addCategoryButton(categoryButtonPanel, "Soda", new Color(76, 175, 80), 4);
         
         JPanel searchAndCategories = new JPanel(new BorderLayout(5, 5));
         searchAndCategories.setBackground(Color.WHITE);
@@ -192,14 +163,13 @@ public class POSPanel extends JPanel {
         
         panel.add(searchAndCategories, BorderLayout.NORTH);
         
-        // ===== PRODUCT LIST =====
         productListModel = new DefaultListModel<>();
         productList = new JList<>(productListModel);
         productList.setFont(PLAIN14);
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
         
-        // Double-click to add to cart, single click to show details
+        // Double-click to add to cart
         productList.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -222,7 +192,7 @@ public class POSPanel extends JPanel {
         
         // ===== ADD TO CART BUTTON =====
         JButton addToCartBtn = new JButton("➕ Add to Cart");
-        addToCartBtn.setFont(BOLD14);
+        addToCartBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         addToCartBtn.setBackground(CAFE_GREEN);
         addToCartBtn.setForeground(Color.WHITE);
         addToCartBtn.setFocusPainted(false);
@@ -233,9 +203,6 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
-    /**
-     * Creates a category filter button.
-     */
     private void addCategoryButton(JPanel panel, String text, Color color, int categoryId) {
         JButton button = new JButton(text);
         button.setFont(PLAIN12);
@@ -246,22 +213,18 @@ public class POSPanel extends JPanel {
         panel.add(button);
     }
     
-    /**
-     * Creates the MIDDLE PANEL: Cart table with item management.
-     */
     private JPanel createMiddlePanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
-            "🛒 Current Order",
+            "Current Order",
             TitledBorder.LEFT,
             TitledBorder.TOP,
             BOLD14,
             CAFE_BROWN
         ));
         
-        // ===== CART TABLE =====
         cartTableModel = new CartTableModel(context.getSalesController().getCurrentSale());
         cartTable = new JTable(cartTableModel);
         cartTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -271,37 +234,35 @@ public class POSPanel extends JPanel {
         cartTable.getTableHeader().setForeground(Color.WHITE);
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         
-        // Column widths
-        cartTable.getColumnModel().getColumn(0).setPreferredWidth(200); // Product Name
-        cartTable.getColumnModel().getColumn(1).setPreferredWidth(50);  // Qty
-        cartTable.getColumnModel().getColumn(2).setPreferredWidth(80);  // Unit Price
-        cartTable.getColumnModel().getColumn(3).setPreferredWidth(80);  // Total
+        cartTable.getColumnModel().getColumn(0).setPreferredWidth(200);
+        cartTable.getColumnModel().getColumn(1).setPreferredWidth(50);
+        cartTable.getColumnModel().getColumn(2).setPreferredWidth(80);
+        cartTable.getColumnModel().getColumn(3).setPreferredWidth(80);
         
         JScrollPane scrollPane = new JScrollPane(cartTable);
         panel.add(scrollPane, BorderLayout.CENTER);
         
-        // ===== ITEM CONTROL BUTTONS =====
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         controlPanel.setBackground(Color.WHITE);
         
         increaseBtn = new JButton("➕");
-        increaseBtn.setFont(BOLD14);
+        increaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         increaseBtn.setToolTipText("Increase quantity");
         increaseBtn.addActionListener(e -> adjustQuantity(1));
         
         decreaseBtn = new JButton("➖");
-        decreaseBtn.setFont(BOLD14);
+        decreaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         decreaseBtn.setToolTipText("Decrease quantity");
         decreaseBtn.addActionListener(e -> adjustQuantity(-1));
         
         removeBtn = new JButton("🗑️ Remove");
-        removeBtn.setFont(PLAIN12);
+        removeBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         removeBtn.setBackground(CAFE_RED);
         removeBtn.setForeground(Color.WHITE);
         removeBtn.addActionListener(e -> removeSelectedItem());
         
         clearCartBtn = new JButton("🗑️ Clear All");
-        clearCartBtn.setFont(PLAIN12);
+        clearCartBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         clearCartBtn.setBackground(Color.DARK_GRAY);
         clearCartBtn.setForeground(Color.WHITE);
         clearCartBtn.addActionListener(e -> clearCart());
@@ -316,22 +277,18 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
-    /**
-     * Creates the RIGHT PANEL: Totals and checkout buttons.
-     */
     private JPanel createRightPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
-            "💰 Payment",
+            "Payment",
             TitledBorder.LEFT,
             TitledBorder.TOP,
             BOLD14,
             CAFE_BROWN
         ));
         
-        // ===== TOTALS DISPLAY =====
         JPanel totalsPanel = new JPanel(new GridBagLayout());
         totalsPanel.setBackground(Color.WHITE);
         totalsPanel.setBorder(BorderFactory.createEmptyBorder(20, 15, 20, 15));
@@ -342,7 +299,6 @@ public class POSPanel extends JPanel {
         gbc.gridx = 0;
         gbc.anchor = GridBagConstraints.WEST;
         
-        // Item count
         JLabel itemsTitleLabel = new JLabel("Items:");
         itemsTitleLabel.setFont(PLAIN14);
         itemsTitleLabel.setForeground(Color.GRAY);
@@ -351,24 +307,20 @@ public class POSPanel extends JPanel {
         itemCountLabel.setFont(BOLD14);
         itemCountLabel.setForeground(Color.GRAY);
         
-        // Subtotal
         JLabel subtotalTitleLabel = new JLabel("Subtotal:");
         subtotalTitleLabel.setFont(PLAIN16);
         
         subtotalLabel = new JLabel("$0.00");
         subtotalLabel.setFont(BOLD16);
         
-        // Tax
         JLabel taxTitleLabel = new JLabel("Tax (10%):");
         taxTitleLabel.setFont(PLAIN16);
         
         taxLabel = new JLabel("$0.00");
         taxLabel.setFont(BOLD16);
         
-        // Separator
         JSeparator separator = new JSeparator();
         
-        // Total
         JLabel totalTitleLabel = new JLabel("TOTAL:");
         totalTitleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
         totalTitleLabel.setForeground(CAFE_BROWN);
@@ -377,7 +329,6 @@ public class POSPanel extends JPanel {
         totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
         totalLabel.setForeground(CAFE_BROWN);
         
-        // Add to panel
         gbc.gridy = 0;
         totalsPanel.add(itemsTitleLabel, gbc);
         gbc.gridx = 1;
@@ -403,13 +354,12 @@ public class POSPanel extends JPanel {
         
         panel.add(totalsPanel, BorderLayout.NORTH);
         
-        // ===== CHECKOUT BUTTONS =====
         JPanel checkoutPanel = new JPanel(new GridLayout(3, 1, 5, 10));
         checkoutPanel.setBackground(Color.WHITE);
         checkoutPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 20, 15));
         
         cashButton = new JButton("💵 Pay with Cash");
-        cashButton.setFont(BOLD16);
+        cashButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         cashButton.setBackground(CAFE_GREEN);
         cashButton.setForeground(Color.WHITE);
         cashButton.setFocusPainted(false);
@@ -417,7 +367,7 @@ public class POSPanel extends JPanel {
         cashButton.addActionListener(e -> checkoutCash());
         
         cardButton = new JButton("💳 Pay with Card");
-        cardButton.setFont(BOLD16);
+        cardButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         cardButton.setBackground(CAFE_BLUE);
         cardButton.setForeground(Color.WHITE);
         cardButton.setFocusPainted(false);
@@ -425,7 +375,7 @@ public class POSPanel extends JPanel {
         cardButton.addActionListener(e -> checkoutCard());
         
         voidButton = new JButton("🚫 Cancel Sale");
-        voidButton.setFont(PLAIN14);
+        voidButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         voidButton.setBackground(Color.LIGHT_GRAY);
         voidButton.setForeground(Color.BLACK);
         voidButton.setFocusPainted(false);
@@ -611,18 +561,10 @@ public class POSPanel extends JPanel {
         }
     }
     
-    // ===== PRODUCT LOADING METHODS =====
-    
-    /**
-     * Refreshes the product list from the database.
-     */
     private void refreshProductList() {
         loadAllProducts();
     }
     
-    /**
-     * Loads ALL active products.
-     */
     private void loadAllProducts() {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getActiveProducts(),
@@ -634,9 +576,6 @@ public class POSPanel extends JPanel {
         );
     }
     
-    /**
-     * Searches products by name.
-     */
     private void searchProducts(String keyword) {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().searchProducts(keyword),
@@ -648,9 +587,6 @@ public class POSPanel extends JPanel {
         );
     }
     
-    /**
-     * Loads products by category.
-     */
     private void loadProductsByCategory(int categoryId) {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getProductsByCategory(categoryId),
@@ -662,22 +598,14 @@ public class POSPanel extends JPanel {
         );
     }
     
-    /**
-     * Updates the JList model with product names.
-     */
     private void updateProductListModel(java.util.List<Product> products) {
         productListModel.clear();
         for (Product product : products) {
-            String display = product.getName() + "  —  " + CurrencyUtil.format(product.getPrice());
+            String display = product.getName() + "  -  " + CurrencyUtil.format(product.getPrice());
             productListModel.addElement(display);
         }
     }
     
-    // ===== CART OPERATIONS =====
-    
-    /**
-     * Adds the selected product to the cart.
-     */
     private void addSelectedProductToCart() {
         int selectedIndex = productList.getSelectedIndex();
         if (selectedIndex < 0) {
@@ -701,9 +629,6 @@ public class POSPanel extends JPanel {
         }
     }
     
-    /**
-     * Adjusts the quantity of the selected cart item.
-     */
     private void adjustQuantity(int delta) {
         int selectedRow = cartTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -729,9 +654,6 @@ public class POSPanel extends JPanel {
         }
     }
     
-    /**
-     * Removes the selected item from the cart.
-     */
     private void removeSelectedItem() {
         int selectedRow = cartTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -746,12 +668,9 @@ public class POSPanel extends JPanel {
         refreshCartDisplay();
     }
     
-    /**
-     * Clears the entire cart.
-     */
     private void clearCart() {
         if (context.getSalesController().isCartEmpty()) {
-            return; // Nothing to clear
+            return;
         }
         
         int confirm = JOptionPane.showConfirmDialog(this,
@@ -766,11 +685,6 @@ public class POSPanel extends JPanel {
         }
     }
     
-    // ===== CHECKOUT OPERATIONS =====
-    
-    /**
-     * Processes a cash payment.
-     */
     private void checkoutCash() {
         if (context.getSalesController().isCartEmpty()) {
             JOptionPane.showMessageDialog(this,
@@ -782,7 +696,6 @@ public class POSPanel extends JPanel {
         
         BigDecimal total = context.getSalesController().getTotal();
         
-        // Show payment dialog
         PaymentDialog paymentDialog = new PaymentDialog(
             (JFrame) SwingUtilities.getWindowAncestor(this),
             "Cash Payment",
@@ -795,17 +708,14 @@ public class POSPanel extends JPanel {
             BigDecimal amountPaid = paymentDialog.getAmountPaid();
             
             try {
-                // Process the sale
                 Sale completedSale = context.getSalesController().checkoutCash(amountPaid);
                 
-                // Show receipt
                 ReceiptDialog receiptDialog = new ReceiptDialog(
                     (JFrame) SwingUtilities.getWindowAncestor(this),
                     completedSale
                 );
                 receiptDialog.setVisible(true);
                 
-                // Refresh cart (should be empty now)
                 refreshCartDisplay();
                 
             } catch (Exception e) {
@@ -817,9 +727,6 @@ public class POSPanel extends JPanel {
         }
     }
     
-    /**
-     * Processes a card payment.
-     */
     private void checkoutCard() {
         if (context.getSalesController().isCartEmpty()) {
             JOptionPane.showMessageDialog(this,
@@ -831,7 +738,6 @@ public class POSPanel extends JPanel {
         
         BigDecimal total = context.getSalesController().getTotal();
         
-        // Show card payment dialog
         PaymentDialog paymentDialog = new PaymentDialog(
             (JFrame) SwingUtilities.getWindowAncestor(this),
             "Card Payment",
@@ -863,37 +769,23 @@ public class POSPanel extends JPanel {
         }
     }
     
-    // ===== DISPLAY UPDATES =====
-    
-    /**
-     * Refreshes the cart table and totals display.
-     */
     private void refreshCartDisplay() {
         Sale currentSale = context.getSalesController().getCurrentSale();
         
-        // Update cart table
         cartTableModel.setSale(currentSale);
         cartTableModel.fireTableDataChanged();
         
-        // Update totals
         subtotalLabel.setText(CurrencyUtil.format(currentSale.getSubtotal()));
         taxLabel.setText(CurrencyUtil.format(currentSale.getTax()));
         totalLabel.setText(CurrencyUtil.format(currentSale.getTotal()));
         itemCountLabel.setText(String.valueOf(currentSale.getItemCount()));
         
-        // Enable/disable checkout buttons based on cart state
         boolean hasItems = !currentSale.isEmpty();
         cashButton.setEnabled(hasItems);
         cardButton.setEnabled(hasItems);
     }
     
-    /**
-     * Shows an error message.
-     */
     private void showError(String message) {
-        JOptionPane.showMessageDialog(this,
-            message,
-            "Error",
-            JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 }
