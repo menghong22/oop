@@ -2,8 +2,8 @@ package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import com.posapp.util.CurrencyUtil;
-
+import java.awt.*;
+import java.math.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 

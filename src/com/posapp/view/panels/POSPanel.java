@@ -12,7 +12,9 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
-import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 
 /**
  * POS Panel - The main order-taking screen.
@@ -39,7 +41,7 @@ import java.util.List;
  * │             │  Remove Btn  │             │
  * └─────────────┴──────────────┴─────────────┘
  * 
- * @author Chin Menghong - Team Leader
+ * @author Eang Mengly - Frontend Dev
  */
 public class POSPanel extends JPanel {
     
@@ -72,7 +74,7 @@ public class POSPanel extends JPanel {
     private JButton cashButton;
     private JButton cardButton;
     private JButton voidButton;
-    
+
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_CREAM = new Color(255, 248, 231);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
@@ -95,18 +97,26 @@ public class POSPanel extends JPanel {
         
         JPanel leftPanel = createLeftPanel();
         JPanel middlePanel = createMiddlePanel();
+        JPanel detailPanel = createMenuDetailPanel();
         JPanel rightPanel = createRightPanel();
         
-        // Use a split pane for the cart area
-        JSplitPane cartSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, middlePanel, rightPanel);
-        cartSplitPane.setDividerLocation(450);
-        cartSplitPane.setResizeWeight(0.7);
+        // Create 4-column layout: 30% | 25% | 25% | 20%
+        // Start from right: Detail (25%) | Payment (20%)
+        JSplitPane detailPaymentSplitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, detailPanel, rightPanel);
+        detailPaymentSplitPane.setDividerLocation(0.556);  // 25/45 ratio
+        detailPaymentSplitPane.setResizeWeight(0.556);
         
-        // Assemble the layout
+        // Middle (25%) | Detail+Payment (45%)
+        JSplitPane cartDetailPaymentSplitPane = new JSplitPane(
+            JSplitPane.HORIZONTAL_SPLIT, middlePanel, detailPaymentSplitPane);
+        cartDetailPaymentSplitPane.setDividerLocation(0.357);  // 25/70 ratio
+        cartDetailPaymentSplitPane.setResizeWeight(0.357);
+        
+        // Left (30%) | Middle+Detail+Payment (70%)
         JSplitPane mainSplitPane = new JSplitPane(
-            JSplitPane.HORIZONTAL_SPLIT, leftPanel, rightSideSplitPane);
-        mainSplitPane.setDividerLocation(280);
+            JSplitPane.HORIZONTAL_SPLIT, leftPanel, cartDetailPaymentSplitPane);
+        mainSplitPane.setDividerLocation(0.3);
         mainSplitPane.setResizeWeight(0.3);
         
         add(mainSplitPane, BorderLayout.CENTER);
