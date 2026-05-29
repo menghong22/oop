@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import javax.sql.DataSource;
 
-/**
- * PostgreSQL implementation of ProductDAO.
- * Uses HikariCP connection pool from AppContext.
- */
 public class PostgresProductDAO implements ProductDAO {
     
     private final DataSource dataSource;
@@ -210,7 +206,7 @@ public class PostgresProductDAO implements ProductDAO {
                 }
             }
             
-            System.out.println("✅ Product saved: " + product.getName());
+            System.out.println("Product saved: " + product.getName());
             return product;
             
         } catch (SQLException e) {
@@ -249,12 +245,10 @@ public class PostgresProductDAO implements ProductDAO {
             int rowsUpdated = stmt.executeUpdate();
             
             if (rowsUpdated == 0) {
-                throw new SQLException(
-                    "Update conflict! Product was modified by another user."
-                );
+                throw new SQLException("Update conflict! Product was modified by another user.");
             }
             
-            System.out.println("✅ Product updated: " + product.getName());
+            System.out.println("Product updated: " + product.getName());
             
         } catch (SQLException e) {
             System.err.println("Error updating product: " + e.getMessage());

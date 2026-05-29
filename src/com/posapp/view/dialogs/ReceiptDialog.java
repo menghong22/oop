@@ -15,57 +15,31 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Receipt Dialog - Displays receipt after a completed sale.
- * 
- * WHY THIS EXISTS:
- * After every sale, the customer (and barista) need to see:
- * - What was purchased
- * - How much was paid
- * - The change (for cash payments)
- * 
- * This dialog shows a nicely formatted receipt and offers
- * a "Print" button to send it to the thermal printer.
- * 
- * @author POS Team
- */
 public class ReceiptDialog extends JDialog {
     
     private final Sale sale;
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
-    private static final Color CAFE_CREAM = new Color(255, 248, 231);
     
-    /**
-     * Constructor.
-     * 
-     * @param parent The parent frame
-     * @param sale The completed sale to display
-     */
     public ReceiptDialog(JFrame parent, Sale sale) {
-        super(parent, "🧾 Receipt - " + sale.getInvoiceNumber(), true);
+        super(parent, "Receipt - " + sale.getInvoiceNumber(), true);
         this.sale = sale;
         
         initComponents();
-        
         setSize(420, 600);
         setLocationRelativeTo(parent);
         setResizable(false);
     }
     
-    /**
-     * Builds the receipt display.
-     */
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBackground(Color.WHITE);
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
         
-        // ===== HEADER =====
         JPanel headerPanel = new JPanel(new GridLayout(4, 1));
         headerPanel.setBackground(Color.WHITE);
         
-        JLabel cafeLabel = new JLabel("☕ SIEM REAP CAFÉ", JLabel.CENTER);
+        JLabel cafeLabel = new JLabel("SIEM REAP CAFE", JLabel.CENTER);
         cafeLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         cafeLabel.setForeground(CAFE_BROWN);
         
@@ -89,13 +63,11 @@ public class ReceiptDialog extends JDialog {
         
         mainPanel.add(headerPanel, BorderLayout.NORTH);
         
-        // ===== ITEMS LIST =====
         JPanel itemsPanel = new JPanel();
         itemsPanel.setLayout(new BoxLayout(itemsPanel, BoxLayout.Y_AXIS));
         itemsPanel.setBackground(Color.WHITE);
         itemsPanel.setBorder(BorderFactory.createMatteBorder(1, 0, 1, 0, Color.LIGHT_GRAY));
         
-        // Column header
         JPanel headerRow = new JPanel(new BorderLayout());
         headerRow.setBackground(Color.WHITE);
         headerRow.add(new JLabel("Item"), BorderLayout.WEST);
@@ -109,7 +81,6 @@ public class ReceiptDialog extends JDialog {
         
         itemsPanel.add(Box.createVerticalStrut(5));
         
-        // Each item
         for (SaleItem item : sale.getItems()) {
             JPanel itemRow = new JPanel(new BorderLayout());
             itemRow.setBackground(Color.WHITE);
@@ -133,7 +104,6 @@ public class ReceiptDialog extends JDialog {
         scrollPane.setPreferredSize(new Dimension(350, 200));
         mainPanel.add(scrollPane, BorderLayout.CENTER);
         
-        // ===== TOTALS =====
         JPanel totalsPanel = new JPanel(new GridBagLayout());
         totalsPanel.setBackground(Color.WHITE);
         totalsPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
@@ -146,7 +116,6 @@ public class ReceiptDialog extends JDialog {
         addTotalRow(totalsPanel, gbc, 1, "Tax (10%):", sale.getTax(), false);
         addTotalRow(totalsPanel, gbc, 2, "TOTAL:", sale.getTotal(), true);
         
-        // Payment info
         gbc.gridy = 3;
         gbc.gridx = 0;
         JLabel paymentLabel = new JLabel("Payment:");
@@ -165,18 +134,17 @@ public class ReceiptDialog extends JDialog {
         
         mainPanel.add(totalsPanel, BorderLayout.SOUTH);
         
-        // ===== BUTTONS =====
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         buttonPanel.setBackground(Color.WHITE);
         
-        JButton printButton = new JButton("🖨️ Print Receipt");
+        JButton printButton = new JButton("Print Receipt");
         printButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
         printButton.setBackground(CAFE_BROWN);
         printButton.setForeground(Color.WHITE);
         printButton.setFocusPainted(false);
         printButton.addActionListener(e -> printReceipt());
         
-        JButton closeButton = new JButton("✅ Close");
+        JButton closeButton = new JButton("Close");
         closeButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         closeButton.addActionListener(e -> dispose());
         
@@ -188,9 +156,6 @@ public class ReceiptDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
-    /**
-     * Helper to add a total row to the totals panel.
-     */
     private void addTotalRow(JPanel panel, GridBagConstraints gbc, int row, 
                             String label, java.math.BigDecimal value, boolean isBold) {
         gbc.gridy = row;
@@ -209,12 +174,8 @@ public class ReceiptDialog extends JDialog {
         panel.add(valueComp, gbc);
     }
     
-    /**
-     * Prints the receipt to the thermal printer.
-     */
     private void printReceipt() {
         try {
-            // Build receipt data
             List<ReceiptLineItem> items = new ArrayList<>();
             for (SaleItem item : sale.getItems()) {
                 items.add(new ReceiptLineItem(
@@ -239,7 +200,6 @@ public class ReceiptDialog extends JDialog {
             
             String receiptText = ReceiptPrinterUtil.formatReceipt(data);
             
-            // Print in background
             new Thread(() -> {
                 boolean success = ReceiptPrinterUtil.print(receiptText);
                 if (success) {

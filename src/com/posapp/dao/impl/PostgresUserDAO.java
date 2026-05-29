@@ -8,29 +8,10 @@ import java.util.List;
 import java.util.Optional;
 import javax.sql.DataSource;
 
-/**
- * PostgreSQL implementation of UserDAO.
- * Uses HikariCP connection pool from AppContext.
- * 
- * WHY PREPARED STATEMENT?
- * 1. SECURITY: Prevents SQL injection attacks
- * 2. PERFORMANCE: Database can cache the query plan and reuse it
- * 
- * WHY TRY-WITH-RESOURCES?
- * Automatically closes Connection, PreparedStatement, and ResultSet
- * even if an exception occurs. No memory leaks!
- * 
- * DATABASE: Supabase PostgreSQL (cloud-hosted)
- * 
- * @author POS Team
- */
 public class PostgresUserDAO implements UserDAO {
     
     private final DataSource dataSource;
     
-    /**
-     * Constructor receives the connection pool from AppContext.
-     */
     public PostgresUserDAO(DataSource dataSource) {
         this.dataSource = dataSource;
     }
@@ -156,7 +137,7 @@ public class PostgresUserDAO implements UserDAO {
                 }
             }
             
-            System.out.println("✅ User saved: " + user.getUsername() + " (ID: " + user.getId() + ")");
+            System.out.println("User saved: " + user.getUsername() + " (ID: " + user.getId() + ")");
             return user;
             
         } catch (SQLException e) {
@@ -184,7 +165,7 @@ public class PostgresUserDAO implements UserDAO {
                 throw new SQLException("User not found with ID: " + user.getId());
             }
             
-            System.out.println("✅ User updated: " + user.getUsername());
+            System.out.println("User updated: " + user.getUsername());
             
         } catch (SQLException e) {
             System.err.println("Error updating user: " + e.getMessage());
@@ -202,7 +183,7 @@ public class PostgresUserDAO implements UserDAO {
             stmt.setInt(2, userId);
             stmt.executeUpdate();
             
-            System.out.println("✅ Password updated for user ID: " + userId);
+            System.out.println("Password updated for user ID: " + userId);
             
         } catch (SQLException e) {
             System.err.println("Error updating password: " + e.getMessage());
@@ -233,7 +214,7 @@ public class PostgresUserDAO implements UserDAO {
             
             stmt.setInt(1, userId);
             stmt.executeUpdate();
-            System.out.println("✅ User deactivated: " + userId);
+            System.out.println("User deactivated: " + userId);
             
         } catch (SQLException e) {
             System.err.println("Error deactivating user: " + e.getMessage());
@@ -249,7 +230,7 @@ public class PostgresUserDAO implements UserDAO {
             
             stmt.setInt(1, userId);
             stmt.executeUpdate();
-            System.out.println("✅ User activated: " + userId);
+            System.out.println("User activated: " + userId);
             
         } catch (SQLException e) {
             System.err.println("Error activating user: " + e.getMessage());
@@ -295,17 +276,6 @@ public class PostgresUserDAO implements UserDAO {
         return false;
     }
     
-    /**
-     * Maps a database row (ResultSet) to a User object.
-     * 
-     * WHY A SEPARATE METHOD?
-     * This mapping logic is used by EVERY query method.
-     * Instead of duplicating it 10 times, we write it once.
-     * If the database schema changes, we only update ONE place.
-     * 
-     * @param rs The ResultSet pointing to the current row
-     * @return A fully populated User object
-     */
     private User mapRowToUser(ResultSet rs) throws SQLException {
         User user = new User();
         user.setId(rs.getInt("id"));

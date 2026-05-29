@@ -11,26 +11,18 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
-/**
- * Reports Panel - Sales analytics and reporting.
- * 
- * @author POS Team
- */
 public class ReportsPanel extends JPanel {
     
     private final AppContext context;
     
-    // Summary cards
     private JLabel todaySalesLabel;
     private JLabel todayTransactionsLabel;
     private JLabel todayAverageLabel;
     private JLabel inventoryValueLabel;
     
-    // Recent sales table
     private JTable recentSalesTable;
     private javax.swing.table.DefaultTableModel salesTableModel;
     
-    // Popular products table
     private JTable popularTable;
     private javax.swing.table.DefaultTableModel popularTableModel;
     
@@ -61,12 +53,12 @@ public class ReportsPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         
-        JLabel titleLabel = new JLabel("📊 Sales Reports & Analytics");
+        JLabel titleLabel = new JLabel("Sales Reports & Analytics");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
         titleLabel.setForeground(CAFE_BROWN);
         header.add(titleLabel, BorderLayout.WEST);
         
-        JButton refreshButton = new JButton("🔄 Refresh");
+        JButton refreshButton = new JButton("Refresh");
         refreshButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         refreshButton.addActionListener(e -> refreshReports());
         header.add(refreshButton, BorderLayout.EAST);

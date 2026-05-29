@@ -2,13 +2,7 @@ package com.posapp.view.components;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 
-/**
- * On-screen number pad for touch-screen POS operations.
- * 
- * @author POS Team
- */
 public class NumberPad extends JPanel {
     
     private JTextField targetField;
@@ -20,7 +14,6 @@ public class NumberPad extends JPanel {
         setLayout(new BorderLayout(5, 5));
         setBackground(Color.WHITE);
         
-        // Display
         JTextField display = new JTextField("0");
         display.setFont(new Font("Segoe UI", Font.BOLD, 24));
         display.setHorizontalAlignment(JTextField.RIGHT);
@@ -28,7 +21,6 @@ public class NumberPad extends JPanel {
         display.setBackground(Color.WHITE);
         add(display, BorderLayout.NORTH);
         
-        // Buttons
         JPanel buttonPanel = new JPanel(new GridLayout(4, 3, 5, 5));
         buttonPanel.setBackground(Color.WHITE);
         
@@ -36,7 +28,7 @@ public class NumberPad extends JPanel {
             "1", "2", "3",
             "4", "5", "6",
             "7", "8", "9",
-            "C", "0", "⌫"
+            "C", "0", "<"
         };
         
         for (String text : buttons) {
@@ -47,7 +39,7 @@ public class NumberPad extends JPanel {
             if (text.equals("C")) {
                 button.setBackground(Color.RED);
                 button.setForeground(Color.WHITE);
-            } else if (text.equals("⌫")) {
+            } else if (text.equals("<")) {
                 button.setBackground(Color.ORANGE);
                 button.setForeground(Color.WHITE);
             } else {
@@ -68,7 +60,7 @@ public class NumberPad extends JPanel {
                 currentInput.setLength(0);
                 display.setText("0");
                 break;
-            case "⌫":
+            case "<":
                 if (currentInput.length() > 0) {
                     currentInput.setLength(currentInput.length() - 1);
                 }

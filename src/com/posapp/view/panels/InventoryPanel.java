@@ -2,7 +2,6 @@ package com.posapp.view.panels;
 
 import com.posapp.AppContext;
 import com.posapp.model.Product;
-import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.ProductTableModel;
 import com.posapp.view.dialogs.AddProductDialog;
@@ -12,28 +11,11 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
-import java.util.List;
 
-/**
- * Inventory Panel - Product management screen.
- * 
- * WHY THIS EXISTS:
- * Managers need to maintain the café menu:
- * - View all products in a table
- * - Add new drinks to the menu
- * - Edit prices, stock levels, categories
- * - Activate/deactivate products (soft delete)
- * - Monitor low stock alerts
- * 
- * This panel provides all those functions in one screen.
- * 
- * @author POS Team
- */
 public class InventoryPanel extends JPanel {
     
     private final AppContext context;
     
-    // UI Components
     private JTable productTable;
     private ProductTableModel tableModel;
     private JTextField searchField;
@@ -45,15 +27,11 @@ public class InventoryPanel extends JPanel {
     private JLabel statusLabel;
     private JLabel lowStockAlertLabel;
     
-    // Café colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
     private static final Color CAFE_RED = new Color(211, 47, 47);
     private static final Color CAFE_ORANGE = new Color(255, 152, 0);
     
-    /**
-     * Constructor - Builds the inventory management screen.
-     */
     public InventoryPanel(AppContext context) {
         this.context = context;
         
@@ -61,63 +39,56 @@ public class InventoryPanel extends JPanel {
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setBackground(Color.WHITE);
         
-        // Build sections
         add(createToolbar(), BorderLayout.NORTH);
         add(createProductTable(), BorderLayout.CENTER);
         add(createStatusBar(), BorderLayout.SOUTH);
         
-        // Load data
         refreshProductList();
         checkLowStock();
     }
     
-    /**
-     * Creates the toolbar with action buttons and search.
-     */
     private JPanel createToolbar() {
         JPanel toolbar = new JPanel(new BorderLayout(10, 10));
         toolbar.setBackground(Color.WHITE);
         toolbar.setBorder(BorderFactory.createEmptyBorder(5, 0, 10, 0));
         
-        // ===== TITLE =====
-        JLabel titleLabel = new JLabel("📦 Inventory Management");
+        JLabel titleLabel = new JLabel("Inventory Management");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
         titleLabel.setForeground(CAFE_BROWN);
         toolbar.add(titleLabel, BorderLayout.NORTH);
         
-        // ===== BUTTONS =====
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         buttonPanel.setBackground(Color.WHITE);
         
-        addButton = new JButton("➕ Add Product");
+        addButton = new JButton("Add Product");
         addButton.setFont(new Font("Segoe UI", Font.BOLD, 13));
         addButton.setBackground(CAFE_GREEN);
         addButton.setForeground(Color.WHITE);
         addButton.setFocusPainted(false);
         addButton.addActionListener(e -> openAddProductDialog());
         
-        editButton = new JButton("✏️ Edit");
+        editButton = new JButton("Edit");
         editButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         editButton.setBackground(CAFE_BROWN);
         editButton.setForeground(Color.WHITE);
         editButton.setFocusPainted(false);
         editButton.addActionListener(e -> openEditProductDialog());
         
-        toggleButton = new JButton("🔄 Toggle Active");
+        toggleButton = new JButton("Toggle Active");
         toggleButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         toggleButton.setBackground(CAFE_ORANGE);
         toggleButton.setForeground(Color.WHITE);
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
         
-        restockButton = new JButton("📦 Restock");
+        restockButton = new JButton("Restock");
         restockButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         restockButton.setBackground(CAFE_BROWN);
         restockButton.setForeground(Color.WHITE);
         restockButton.setFocusPainted(false);
         restockButton.addActionListener(e -> restockProduct());
         
-        refreshButton = new JButton("🔄 Refresh");
+        refreshButton = new JButton("Refresh");
         refreshButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         refreshButton.addActionListener(e -> refreshProductList());
         
@@ -127,23 +98,21 @@ public class InventoryPanel extends JPanel {
         buttonPanel.add(restockButton);
         buttonPanel.add(refreshButton);
         
-        // ===== SEARCH =====
         JPanel searchPanel = new JPanel(new BorderLayout(5, 0));
         searchPanel.setBackground(Color.WHITE);
         
         searchField = new JTextField();
         searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         searchField.setPreferredSize(new Dimension(200, 35));
-        searchField.putClientProperty("JTextField.placeholderText", "🔍 Search products...");
+        searchField.putClientProperty("JTextField.placeholderText", "Search products...");
         searchField.addActionListener(e -> searchProducts());
         
-        JButton searchButton = new JButton("🔍");
+        JButton searchButton = new JButton("Search");
         searchButton.addActionListener(e -> searchProducts());
         
         searchPanel.add(searchField, BorderLayout.CENTER);
         searchPanel.add(searchButton, BorderLayout.EAST);
         
-        // Assemble toolbar
         JPanel bottomToolbar = new JPanel(new BorderLayout());
         bottomToolbar.setBackground(Color.WHITE);
         bottomToolbar.add(buttonPanel, BorderLayout.WEST);
@@ -154,9 +123,6 @@ public class InventoryPanel extends JPanel {
         return toolbar;
     }
     
-    /**
-     * Creates the product table with scroll pane.
-     */
     private JScrollPane createProductTable() {
         tableModel = new ProductTableModel();
         productTable = new JTable(tableModel);
@@ -167,7 +133,6 @@ public class InventoryPanel extends JPanel {
         productTable.getTableHeader().setBackground(CAFE_BROWN);
         productTable.getTableHeader().setForeground(Color.WHITE);
         
-        // Double-click to edit
         productTable.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -177,13 +142,12 @@ public class InventoryPanel extends JPanel {
             }
         });
         
-        // Column widths
-        productTable.getColumnModel().getColumn(0).setPreferredWidth(40);   // ID
-        productTable.getColumnModel().getColumn(1).setPreferredWidth(200);  // Name
-        productTable.getColumnModel().getColumn(2).setPreferredWidth(80);   // Price
-        productTable.getColumnModel().getColumn(3).setPreferredWidth(60);   // Stock
-        productTable.getColumnModel().getColumn(4).setPreferredWidth(80);   // Category
-        productTable.getColumnModel().getColumn(5).setPreferredWidth(80);   // Status
+        productTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+        productTable.getColumnModel().getColumn(1).setPreferredWidth(200);
+        productTable.getColumnModel().getColumn(2).setPreferredWidth(80);
+        productTable.getColumnModel().getColumn(3).setPreferredWidth(60);
+        productTable.getColumnModel().getColumn(4).setPreferredWidth(80);
+        productTable.getColumnModel().getColumn(5).setPreferredWidth(80);
         
         JScrollPane scrollPane = new JScrollPane(productTable);
         scrollPane.setBorder(BorderFactory.createTitledBorder(
@@ -198,9 +162,6 @@ public class InventoryPanel extends JPanel {
         return scrollPane;
     }
     
-    /**
-     * Creates the status bar with alerts.
-     */
     private JPanel createStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
         statusBar.setBackground(Color.WHITE);
@@ -220,11 +181,6 @@ public class InventoryPanel extends JPanel {
         return statusBar;
     }
     
-    // ===== DATA OPERATIONS =====
-    
-    /**
-     * Refreshes the product list from the database.
-     */
     private void refreshProductList() {
         setStatus("Loading products...");
         
@@ -242,9 +198,6 @@ public class InventoryPanel extends JPanel {
         );
     }
     
-    /**
-     * Searches products by name.
-     */
     private void searchProducts() {
         String keyword = searchField.getText().trim();
         if (keyword.isEmpty()) {
@@ -262,9 +215,6 @@ public class InventoryPanel extends JPanel {
         );
     }
     
-    /**
-     * Checks for low stock products.
-     */
     private void checkLowStock() {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getLowStockProducts(),
@@ -272,19 +222,13 @@ public class InventoryPanel extends JPanel {
                 if (lowStockProducts.isEmpty()) {
                     lowStockAlertLabel.setText("");
                 } else {
-                    lowStockAlertLabel.setText("⚠️ " + lowStockProducts.size() + 
-                        " product(s) low on stock!");
+                    lowStockAlertLabel.setText(lowStockProducts.size() + " product(s) low on stock!");
                 }
             },
-            error -> {} // Silent fail for stock check
+            error -> {}
         );
     }
     
-    // ===== DIALOG OPERATIONS =====
-    
-    /**
-     * Opens the Add Product dialog.
-     */
     private void openAddProductDialog() {
         JFrame parent = (JFrame) SwingUtilities.getWindowAncestor(this);
         AddProductDialog dialog = new AddProductDialog(parent, context);
@@ -296,9 +240,6 @@ public class InventoryPanel extends JPanel {
         }
     }
     
-    /**
-     * Opens the Edit Product dialog for the selected product.
-     */
     private void openEditProductDialog() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -321,9 +262,6 @@ public class InventoryPanel extends JPanel {
         }
     }
     
-    /**
-     * Toggles the active status of the selected product.
-     */
     private void toggleProductStatus() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -357,9 +295,6 @@ public class InventoryPanel extends JPanel {
         }
     }
     
-    /**
-     * Opens a dialog to restock the selected product.
-     */
     private void restockProduct() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -397,8 +332,6 @@ public class InventoryPanel extends JPanel {
             }
         }
     }
-    
-    // ===== HELPERS =====
     
     private void setStatus(String message) {
         statusLabel.setText(message);

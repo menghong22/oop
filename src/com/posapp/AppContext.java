@@ -18,32 +18,19 @@ import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
 import java.util.Optional;
 
-/**
- * Application Context - Central dependency injection container.
- * Creates HikariCP connection pool and wires all components.
- */
 public class AppContext {
     
-    // ===== Connection Pool =====
     private final HikariDataSource dataSource;
-    
-    // ===== DAOs =====
     private final UserDAO userDAO;
     private final ProductDAO productDAO;
     private final SaleDAO saleDAO;
-    
-    // ===== Controllers =====
     private final AuthController authController;
     private final SalesController salesController;
     private final InventoryController inventoryController;
     private final ReportController reportController;
     
     public AppContext() {
-        System.out.println("🚀 Initializing Café POS System...");
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        
-        // ===== STEP 0: Create Connection Pool =====
-        System.out.println("📡 Connecting to database...");
+        System.out.println("Initializing Cafe POS System...");
         
         String dbUrl = System.getenv("DB_URL");
         String dbUser = System.getenv("DB_USER");
@@ -51,10 +38,8 @@ public class AppContext {
         
         if (dbUrl == null || dbUser == null || dbPass == null) {
             throw new RuntimeException(
-                "❌ Database environment variables not set!\n" +
-                "Please set DB_URL, DB_USER, and DB_PASS.\n" +
-                "Run: setx DB_URL \"jdbc:postgresql://...\" (Windows)\n" +
-                "  or: export DB_URL=\"jdbc:postgresql://...\" (Mac/Linux)"
+                "Database environment variables not set! " +
+                "Please set DB_URL, DB_USER, and DB_PASS."
             );
         }
         
@@ -70,32 +55,21 @@ public class AppContext {
         config.setPoolName("CafePOS-Pool");
         
         this.dataSource = new HikariDataSource(config);
-        System.out.println("✅ Database connection established");
+        System.out.println("Database connection established");
         
-        // ===== STEP 1: Create DAOs =====
         this.userDAO = new PostgresUserDAO(dataSource);
         this.productDAO = new PostgresProductDAO(dataSource);
         this.saleDAO = new PostgresSaleDAO(dataSource);
         
-        // ===== STEP 2: Create AuthController =====
-        System.out.println("🔐 Initializing authentication...");
         this.authController = new AuthController(userDAO);
         ensureDefaultUsers();
-        System.out.println("✅ Authentication ready");
         
-        // ===== STEP 3: Create Business Controllers =====
-        System.out.println("💼 Initializing business controllers...");
         this.salesController = new SalesController(productDAO, saleDAO, authController);
         this.inventoryController = new InventoryController(productDAO);
         this.reportController = new ReportController(saleDAO, productDAO);
-        System.out.println("✅ Controllers ready");
         
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        System.out.println("✅ Café POS System initialized successfully!");
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        System.out.println("Cafe POS System initialized successfully!");
     }
-    
-    // ===== GETTERS =====
     
     public UserDAO getUserDAO() { return userDAO; }
     public ProductDAO getProductDAO() { return productDAO; }
@@ -118,11 +92,10 @@ public class AppContext {
     private void ensureDefaultUser(String username, String password, String fullName, String role) {
         try {
             if (!userDAO.existsByUsername(username)) {
-                System.out.println("🔧 Creating default user: " + username);
+                System.out.println("Creating default user: " + username);
                 String hash = PasswordUtil.hash(password);
                 User user = new User(username, hash, fullName, role);
                 userDAO.save(user);
-                System.out.println("✅ Default user created");
                 return;
             }
 
@@ -130,35 +103,28 @@ public class AppContext {
             if (existing.isPresent()) {
                 User user = existing.get();
                 
-                // Verify that the stored password hash actually works
                 if (user.getPasswordHash() == null || !PasswordUtil.verify(password, user.getPasswordHash())) {
-                    System.out.println("🔧 Fixing password hash for: " + username);
+                    System.out.println("Fixing password hash for: " + username);
                     String newHash = PasswordUtil.hash(password);
                     user.setPasswordHash(newHash);
                     userDAO.updatePassword(user.getId(), newHash);
-                    System.out.println("✅ Password fixed");
                 }
                 
-                // Reactivate if inactive
                 if (!user.isActive()) {
-                    System.out.println("🔧 Reactivating user: " + username);
+                    System.out.println("Reactivating user: " + username);
                     user.setActive(true);
                     userDAO.update(user);
-                    System.out.println("✅ User reactivated");
                 }
             }
         } catch (Exception e) {
-            System.err.println("❌ Error ensuring user '" + username + "': " + e.getMessage());
+            System.err.println("Error ensuring user '" + username + "': " + e.getMessage());
         }
     }
 
-    /**
-     * Closes the connection pool on application shutdown.
-     */
     public void shutdown() {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
-            System.out.println("🔌 Connection pool closed.");
+            System.out.println("Connection pool closed.");
         }
     }
 }
