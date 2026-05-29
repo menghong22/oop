@@ -100,9 +100,6 @@ public class PaymentDialog extends JDialog {
             gbc.gridx = 1;
             inputPanel.add(changeLabel, gbc);
             
-            amountField.setText(total.toString());
-            calculateChange();
-            
         } else {
             JLabel cardLabel = new JLabel("Card Last 4 Digits:");
             cardLabel.setFont(new Font("Segoe UI", Font.PLAIN, 16));
@@ -127,9 +124,7 @@ public class PaymentDialog extends JDialog {
             inputPanel.add(cardField, gbc);
         }
         
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
-        buttonPanel.setBackground(Color.WHITE);
-        
+        // ===== CREATE BUTTONS FIRST =====
         confirmButton = new JButton(isCash ? "Complete Sale" : "Process Payment");
         confirmButton.setFont(new Font("Segoe UI", Font.BOLD, 14));
         confirmButton.setBackground(CAFE_GREEN);
@@ -142,8 +137,16 @@ public class PaymentDialog extends JDialog {
         cancelButton.setBackground(Color.LIGHT_GRAY);
         cancelButton.addActionListener(e -> dispose());
         
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        buttonPanel.setBackground(Color.WHITE);
         buttonPanel.add(confirmButton);
         buttonPanel.add(cancelButton);
+        
+        // ===== NOW it's safe to call calculateChange() =====
+        if (isCash) {
+            amountField.setText(total.toString());
+            calculateChange();  // ✅ confirmButton exists now!
+        }
         
         JPanel centerPanel = new JPanel(new BorderLayout(15, 15));
         centerPanel.setBackground(Color.WHITE);

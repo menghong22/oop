@@ -10,6 +10,8 @@ import com.posapp.util.ReceiptPrinterUtil.ReceiptLineItem;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,6 +20,7 @@ import java.util.List;
 public class ReceiptDialog extends JDialog {
     
     private final Sale sale;
+    private String receiptText;
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     
@@ -26,6 +29,7 @@ public class ReceiptDialog extends JDialog {
         this.sale = sale;
         
         initComponents();
+        buildReceiptText();
         setSize(420, 600);
         setLocationRelativeTo(parent);
         setResizable(false);
@@ -142,18 +146,97 @@ public class ReceiptDialog extends JDialog {
         printButton.setBackground(CAFE_BROWN);
         printButton.setForeground(Color.WHITE);
         printButton.setFocusPainted(false);
-        printButton.addActionListener(e -> printReceipt());
+        printButton.addActionListener(e -> printReceiptToPDF());
+        
+        JButton thermalButton = new JButton("Print to Thermal Printer");
+        thermalButton.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        thermalButton.addActionListener(e -> printToThermalPrinter());
         
         JButton closeButton = new JButton("Close");
         closeButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         closeButton.addActionListener(e -> dispose());
         
         buttonPanel.add(printButton);
+        buttonPanel.add(thermalButton);
         buttonPanel.add(closeButton);
         
         mainPanel.add(buttonPanel, BorderLayout.PAGE_END);
         
         setContentPane(mainPanel);
+    }
+    
+    private void buildReceiptText() {
+        List<ReceiptLineItem> items = new ArrayList<>();
+        for (SaleItem item : sale.getItems()) {
+            items.add(new ReceiptLineItem(
+                item.getProductName(),
+                item.getQuantity(),
+                item.getUnitPrice(),
+                item.getTotalPrice()
+            ));
+        }
+        
+        ReceiptData data = new ReceiptData.Builder()
+            .invoiceNumber(sale.getInvoiceNumber())
+            .cashierName(sale.getCashierName())
+            .paymentMethod(sale.getPaymentMethod())
+            .subtotal(sale.getSubtotal())
+            .tax(sale.getTax())
+            .total(sale.getTotal())
+            .amountPaid(sale.getAmountPaid())
+            .change(sale.getChange())
+            .items(items)
+            .build();
+        
+        this.receiptText = ReceiptPrinterUtil.formatReceipt(data);
+    }
+    
+    private void printReceiptToPDF() {
+        new Thread(() -> {
+            try {
+                PrinterJob job = PrinterJob.getPrinterJob();
+                job.setPrintable(new ReceiptPrintable(receiptText));
+                
+                boolean doPrint = job.printDialog();
+                if (doPrint) {
+                    job.print();
+                    SwingUtilities.invokeLater(() -> 
+                        JOptionPane.showMessageDialog(this, 
+                            "Receipt sent to printer!\nTip: Select 'Save as PDF' to save a digital copy.", 
+                            "Print", JOptionPane.INFORMATION_MESSAGE));
+                }
+            } catch (PrinterException e) {
+                SwingUtilities.invokeLater(() -> 
+                    JOptionPane.showMessageDialog(this,
+                        "Print failed: " + e.getMessage(),
+                        "Print Error", JOptionPane.ERROR_MESSAGE));
+            }
+        }).start();
+    }
+    
+    private void printToThermalPrinter() {
+        new Thread(() -> {
+            if (!ReceiptPrinterUtil.isPrinterAvailable()) {
+                SwingUtilities.invokeLater(() -> 
+                    JOptionPane.showMessageDialog(this,
+                        "No printer found! Please connect a printer and try again.",
+                        "No Printer", JOptionPane.WARNING_MESSAGE));
+                return;
+            }
+            
+            boolean success = ReceiptPrinterUtil.print(receiptText);
+            if (success) {
+                SwingUtilities.invokeLater(() -> 
+                    JOptionPane.showMessageDialog(this, 
+                        "Receipt printed successfully!", 
+                        "Print", JOptionPane.INFORMATION_MESSAGE));
+            } else {
+                SwingUtilities.invokeLater(() -> 
+                    JOptionPane.showMessageDialog(this,
+                        "Failed to print. Check printer connection.",
+                        "Print Error", JOptionPane.ERROR_MESSAGE));
+            }
+        }).start();
     }
     
     private void addTotalRow(JPanel panel, GridBagConstraints gbc, int row, 
@@ -173,52 +256,36 @@ public class ReceiptDialog extends JDialog {
         }
         panel.add(valueComp, gbc);
     }
+}
+
+class ReceiptPrintable implements java.awt.print.Printable {
+    private final String receiptText;
+    private static final Font RECEIPT_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 9);
     
-    private void printReceipt() {
-        try {
-            List<ReceiptLineItem> items = new ArrayList<>();
-            for (SaleItem item : sale.getItems()) {
-                items.add(new ReceiptLineItem(
-                    item.getProductName(),
-                    item.getQuantity(),
-                    item.getUnitPrice(),
-                    item.getTotalPrice()
-                ));
-            }
-            
-            ReceiptData data = new ReceiptData.Builder()
-                .invoiceNumber(sale.getInvoiceNumber())
-                .cashierName(sale.getCashierName())
-                .paymentMethod(sale.getPaymentMethod())
-                .subtotal(sale.getSubtotal())
-                .tax(sale.getTax())
-                .total(sale.getTotal())
-                .amountPaid(sale.getAmountPaid())
-                .change(sale.getChange())
-                .items(items)
-                .build();
-            
-            String receiptText = ReceiptPrinterUtil.formatReceipt(data);
-            
-            new Thread(() -> {
-                boolean success = ReceiptPrinterUtil.print(receiptText);
-                if (success) {
-                    SwingUtilities.invokeLater(() -> 
-                        JOptionPane.showMessageDialog(this, 
-                            "Receipt printed successfully!", 
-                            "Print", JOptionPane.INFORMATION_MESSAGE));
-                } else {
-                    SwingUtilities.invokeLater(() -> 
-                        JOptionPane.showMessageDialog(this,
-                            "Failed to print. Check printer connection.",
-                            "Print Error", JOptionPane.ERROR_MESSAGE));
-                }
-            }).start();
-            
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this,
-                "Error printing: " + e.getMessage(),
-                "Print Error", JOptionPane.ERROR_MESSAGE);
+    public ReceiptPrintable(String receiptText) {
+        this.receiptText = receiptText;
+    }
+    
+    @Override
+    public int print(Graphics graphics, java.awt.print.PageFormat pageFormat, int pageIndex) 
+            throws PrinterException {
+        if (pageIndex > 0) {
+            return NO_SUCH_PAGE;
         }
+        
+        Graphics2D g2d = (Graphics2D) graphics;
+        g2d.setFont(RECEIPT_FONT);
+        
+        int x = 10;
+        int y = 10;
+        int lineHeight = g2d.getFontMetrics().getHeight();
+        
+        String[] lines = receiptText.split("\n");
+        for (String line : lines) {
+            g2d.drawString(line, x, y);
+            y += lineHeight;
+        }
+        
+        return PAGE_EXISTS;
     }
 }

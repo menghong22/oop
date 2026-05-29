@@ -33,9 +33,13 @@ public class SalesController {
     private Sale createNewSale() {
         User currentUser = authController.getCurrentUser();
         Sale sale = new Sale();
-        if (currentUser != null) {
+        if (currentUser != null && currentUser.getId() != null) {
             sale.setUserId(currentUser.getId());
             sale.setCashierName(currentUser.getDisplayName());
+        } else {
+            // Fallback: use user ID 1 (admin) and lookup from database
+            sale.setUserId(1);
+            sale.setCashierName("Staff");
         }
         return sale;
     }

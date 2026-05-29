@@ -90,6 +90,23 @@ public class ReceiptPrinterUtil {
             }
         }
     }
+
+    public static void printWithDialog(String receiptText) {
+        try {
+            PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPrintable(new ReceiptPrintable(receiptText));
+            
+            // THIS SHOWS THE PRINT DIALOG
+            if (job.printDialog()) {
+                job.print();
+                System.out.println("Receipt sent to printer/PDF");
+            } else {
+                System.out.println("Print cancelled");
+            }
+        } catch (PrinterException e) {
+            System.err.println("Print error: " + e.getMessage());
+        }
+    }
     
     public static class ReceiptLineItem {
         private String productName;
