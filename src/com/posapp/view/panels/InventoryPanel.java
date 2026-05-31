@@ -11,21 +11,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
-/**
- * Inventory Panel - Product management screen.
- * 
- * WHY THIS EXISTS:
- * Managers need to maintain the café menu:
- * - View all products in a table
- * - Add new drinks to the menu
- * - Edit prices, stock levels, categories
- * - Activate/deactivate products (soft delete)
- * - Monitor low stock alerts
- * 
- * This panel provides all those functions in one screen.
- * 
- * @author POS Team
- */
 public class InventoryPanel extends JPanel {
     
     private final AppContext context;

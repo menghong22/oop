@@ -13,6 +13,7 @@ public class Product {
     private int stock;
     private int minStock;
     private Integer categoryId;
+    private Category category;
     private boolean isActive;
     private int version;
     private Timestamp createdAt;
@@ -112,6 +113,17 @@ public class Product {
     
     public void setCategoryId(Integer categoryId) {
         this.categoryId = categoryId;
+    }
+    
+    public Category getCategory() {
+        return category;
+    }
+    
+    public void setCategory(Category category) {
+        this.category = category;
+        if (category != null) {
+            this.categoryId = category.getId();
+        }
     }
     
     public boolean isActive() {

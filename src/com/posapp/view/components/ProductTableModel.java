@@ -2,10 +2,9 @@ package com.posapp.view.components;
 
 import com.posapp.model.Product;
 import com.posapp.util.CurrencyUtil;
-
-import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.table.AbstractTableModel;
 
 public class ProductTableModel extends AbstractTableModel {
     
@@ -93,8 +92,13 @@ public class ProductTableModel extends AbstractTableModel {
             case 2: return CurrencyUtil.format(product.getPrice());
             case 3: return product.getStock();
             case 4: 
-                return product.getCategoryId() != null ? 
-                    "Cat #" + product.getCategoryId() : "None";
+                if (product.getCategory() != null) {
+                    return product.getCategory().getName();
+                } else if (product.getCategoryId() != null) {
+                    return "Cat #" + product.getCategoryId();
+                } else {
+                    return "None";
+                }
             case 5: return product.isActive() ? "Active" : "Inactive";
             default: return null;
         }
