@@ -27,21 +27,6 @@ import javax.swing.border.TitledBorder;
  * - See running totals (subtotal, tax, total)
  * - Process payment (cash or card)
  * - Complete the sale
- * 
- * LAYOUT (3 columns):
- * ┌─────────────┬──────────────┬─────────────┐
- * │  LEFT (30%) │ MIDDLE (40%) │ RIGHT (30%) │
- * │             │              │             │
- * │ Search Bar  │  Cart Table  │  Totals     │
- * │ Categories  │  (items in   │  Subtotal   │
- * │ Drink List  │   cart)      │  Tax        │
- * │             │              │  Total      │
- * │             │              │             │
- * │             │  Qty +/-     │  [Checkout] │
- * │             │  Remove Btn  │             │
- * └─────────────┴──────────────┴─────────────┘
- * 
- * @author Eang Mengly - Frontend Dev
  */
 public class POSPanel extends JPanel {
     
@@ -61,7 +46,6 @@ public class POSPanel extends JPanel {
     private JButton clearCartBtn;
     
     // ===== MENU DETAIL PANEL: Product Details & Options =====
-    private JLabel productImageLabel;
     private JLabel productNameLabel;
     private JComboBox<String> sugarComboBox;
     private JComboBox<String> iceComboBox;
@@ -100,20 +84,20 @@ public class POSPanel extends JPanel {
         JPanel detailPanel = createMenuDetailPanel();
         JPanel rightPanel = createRightPanel();
         
-        // Create 4-column layout: 30% | 25% | 25% | 20%
-        // Start from right: Detail (25%) | Payment (20%)
+        // Create 4-column layout: 30% | 25% | 30% | 15%
+        // Start from right: Detail (30%) | Payment (15%)
         JSplitPane detailPaymentSplitPane = new JSplitPane(
             JSplitPane.HORIZONTAL_SPLIT, detailPanel, rightPanel);
-        detailPaymentSplitPane.setDividerLocation(0.556);  // 25/45 ratio
-        detailPaymentSplitPane.setResizeWeight(0.556);
+        detailPaymentSplitPane.setDividerLocation(0.8);  // 30/45 ratio
+        detailPaymentSplitPane.setResizeWeight(0.8);
         
-        // Middle (25%) | Detail+Payment (45%)
+        // Middle (25%) 
         JSplitPane cartDetailPaymentSplitPane = new JSplitPane(
             JSplitPane.HORIZONTAL_SPLIT, middlePanel, detailPaymentSplitPane);
-        cartDetailPaymentSplitPane.setDividerLocation(0.357);  // 25/70 ratio
-        cartDetailPaymentSplitPane.setResizeWeight(0.357);
+        cartDetailPaymentSplitPane.setDividerLocation(0.2);  // 25/70 ratio
+        cartDetailPaymentSplitPane.setResizeWeight(0.2);
         
-        // Left (30%) | Middle+Detail+Payment (70%)
+        // Left (30%) 
         JSplitPane mainSplitPane = new JSplitPane(
             JSplitPane.HORIZONTAL_SPLIT, leftPanel, cartDetailPaymentSplitPane);
         mainSplitPane.setDividerLocation(0.3);
@@ -158,13 +142,21 @@ public class POSPanel extends JPanel {
         
         searchPanel.add(searchField, BorderLayout.CENTER);
         
-        categoryButtonPanel = new JPanel(new GridLayout(2, 2, 5, 5));
+        categoryButtonPanel = new JPanel(new GridLayout(3, 2, 5, 5));
         categoryButtonPanel.setBackground(Color.WHITE);
         
         addCategoryButton(categoryButtonPanel, "Cold Drinks", new Color(33, 150, 243), 1);
         addCategoryButton(categoryButtonPanel, "Hot Drinks", new Color(211, 47, 47), 2);
         addCategoryButton(categoryButtonPanel, "Frappe", new Color(156, 39, 176), 3);
         addCategoryButton(categoryButtonPanel, "Soda", new Color(76, 175, 80), 4);
+        
+        // Clear category filter button
+        JButton clearCategoryBtn = new JButton("Clear Filter");
+        clearCategoryBtn.setFont(PLAIN12);
+        clearCategoryBtn.setBackground(new Color(255, 152, 0));
+        clearCategoryBtn.setFocusPainted(false);
+        clearCategoryBtn.addActionListener(e -> loadAllProducts());
+        categoryButtonPanel.add(clearCategoryBtn);
         
         JPanel searchAndCategories = new JPanel(new BorderLayout(5, 5));
         searchAndCategories.setBackground(Color.WHITE);
@@ -178,6 +170,9 @@ public class POSPanel extends JPanel {
         productList.setFont(PLAIN14);
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
+        
+        // Set custom renderer for left-right aligned product display
+        productList.setCellRenderer(new ProductListCellRenderer());
         
         // Double-click to add to cart
         productList.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -201,7 +196,7 @@ public class POSPanel extends JPanel {
         panel.add(scrollPane, BorderLayout.CENTER);
         
         // ===== ADD TO CART BUTTON =====
-        JButton addToCartBtn = new JButton("➕ Add to Cart");
+        JButton addToCartBtn = new JButton("Add to Cart");
         addToCartBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         addToCartBtn.setBackground(CAFE_GREEN);
         addToCartBtn.setForeground(Color.WHITE);
@@ -255,23 +250,23 @@ public class POSPanel extends JPanel {
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         controlPanel.setBackground(Color.WHITE);
         
-        increaseBtn = new JButton("➕");
+        increaseBtn = new JButton("+");
         increaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         increaseBtn.setToolTipText("Increase quantity");
         increaseBtn.addActionListener(e -> adjustQuantity(1));
         
-        decreaseBtn = new JButton("➖");
+        decreaseBtn = new JButton("-");
         decreaseBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         decreaseBtn.setToolTipText("Decrease quantity");
         decreaseBtn.addActionListener(e -> adjustQuantity(-1));
         
-        removeBtn = new JButton("🗑️ Remove");
+        removeBtn = new JButton("Remove");
         removeBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         removeBtn.setBackground(CAFE_RED);
         removeBtn.setForeground(Color.WHITE);
         removeBtn.addActionListener(e -> removeSelectedItem());
         
-        clearCartBtn = new JButton("🗑️ Clear All");
+        clearCartBtn = new JButton("Clear All");
         clearCartBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         clearCartBtn.setBackground(Color.DARK_GRAY);
         clearCartBtn.setForeground(Color.WHITE);
@@ -368,7 +363,7 @@ public class POSPanel extends JPanel {
         checkoutPanel.setBackground(Color.WHITE);
         checkoutPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 20, 15));
         
-        cashButton = new JButton("💵 Pay with Cash");
+        cashButton = new JButton("Pay with Cash");
         cashButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         cashButton.setBackground(CAFE_GREEN);
         cashButton.setForeground(Color.WHITE);
@@ -376,7 +371,7 @@ public class POSPanel extends JPanel {
         cashButton.setPreferredSize(new Dimension(200, 50));
         cashButton.addActionListener(e -> checkoutCash());
         
-        cardButton = new JButton("💳 Pay with Card");
+        cardButton = new JButton("Pay with Card");
         cardButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         cardButton.setBackground(CAFE_BLUE);
         cardButton.setForeground(Color.WHITE);
@@ -384,7 +379,7 @@ public class POSPanel extends JPanel {
         cardButton.setPreferredSize(new Dimension(200, 50));
         cardButton.addActionListener(e -> checkoutCard());
         
-        voidButton = new JButton("🚫 Cancel Sale");
+        voidButton = new JButton("Cancel Sale");
         voidButton.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         voidButton.setBackground(Color.LIGHT_GRAY);
         voidButton.setForeground(Color.BLACK);
@@ -408,7 +403,7 @@ public class POSPanel extends JPanel {
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createLineBorder(CAFE_BROWN, 1),
-            "📋 Product Details",
+            "Product Details",
             TitledBorder.LEFT,
             TitledBorder.TOP,
             BOLD14,
@@ -426,38 +421,26 @@ public class POSPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 0;
         
-        // ===== PRODUCT IMAGE =====
-        productImageLabel = new JLabel("📸");
-        productImageLabel.setFont(new Font("Segoe UI", Font.BOLD, 80));
-        productImageLabel.setHorizontalAlignment(JLabel.CENTER);
-        productImageLabel.setBackground(CAFE_CREAM);
-        productImageLabel.setOpaque(true);
-        productImageLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2));
-        productImageLabel.setPreferredSize(new Dimension(150, 150));
-        
-        gbc.gridwidth = 2;
-        gbc.gridy = 0;
-        contentPanel.add(productImageLabel, gbc);
-        
         // ===== PRODUCT NAME =====
+        gbc.gridwidth = 2;
         productNameLabel = new JLabel("Select a product");
         productNameLabel.setFont(BOLD16);
         productNameLabel.setHorizontalAlignment(JLabel.CENTER);
         productNameLabel.setForeground(CAFE_BROWN);
         
-        gbc.gridy = 1;
+        gbc.gridy = 0;
         contentPanel.add(productNameLabel, gbc);
         
         // ===== SEPARATOR =====
         JSeparator separator1 = new JSeparator();
-        gbc.gridy = 2;
+        gbc.gridy = 1;
         contentPanel.add(separator1, gbc);
         
         // ===== SUGAR OPTION =====
         gbc.gridwidth = 1;
         JLabel sugarLabel = new JLabel("Sugar Level:");
         sugarLabel.setFont(BOLD12);
-        gbc.gridy = 3;
+        gbc.gridy = 2;
         gbc.gridx = 0;
         contentPanel.add(sugarLabel, gbc);
         
@@ -470,7 +453,7 @@ public class POSPanel extends JPanel {
         // ===== ICE OPTION =====
         JLabel iceLabel = new JLabel("Ice Level:");
         iceLabel.setFont(BOLD12);
-        gbc.gridy = 4;
+        gbc.gridy = 3;
         gbc.gridx = 0;
         contentPanel.add(iceLabel, gbc);
         
@@ -483,7 +466,7 @@ public class POSPanel extends JPanel {
         // ===== SIZE OPTION =====
         JLabel sizeLabel = new JLabel("Size:");
         sizeLabel.setFont(BOLD12);
-        gbc.gridy = 5;
+        gbc.gridy = 4;
         gbc.gridx = 0;
         contentPanel.add(sizeLabel, gbc);
         
@@ -495,20 +478,20 @@ public class POSPanel extends JPanel {
         
         // ===== SEPARATOR =====
         JSeparator separator2 = new JSeparator();
-        gbc.gridy = 6;
+        gbc.gridy = 5;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(separator2, gbc);
         
         // ===== ADD TO CART WITH OPTIONS BUTTON =====
-        JButton addWithOptionsBtn = new JButton("➕ Add to Cart");
+        JButton addWithOptionsBtn = new JButton("Add to Cart");
         addWithOptionsBtn.setFont(BOLD12);
         addWithOptionsBtn.setBackground(CAFE_GREEN);
         addWithOptionsBtn.setForeground(Color.WHITE);
         addWithOptionsBtn.setFocusPainted(false);
         addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart());
         
-        gbc.gridy = 7;
+        gbc.gridy = 6;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(addWithOptionsBtn, gbc);
@@ -529,7 +512,6 @@ public class POSPanel extends JPanel {
         
         if (selectedIndex < 0) {
             // No product selected - show placeholder
-            productImageLabel.setText("📸");
             productNameLabel.setText("Select a product");
             sugarComboBox.setSelectedIndex(3);
             iceComboBox.setSelectedIndex(2);
@@ -542,33 +524,10 @@ public class POSPanel extends JPanel {
         // Update product name
         productNameLabel.setText(selectedProduct.getName());
         
-        // Update product image (placeholder with emoji based on category)
-        String emoji = getProductEmoji(selectedProduct.getName());
-        productImageLabel.setText(emoji);
-        
         // Reset options to defaults
         sugarComboBox.setSelectedIndex(3); // 100%
         iceComboBox.setSelectedIndex(2);   // Normal
         sizeComboBox.setSelectedIndex(1);  // M
-    }
-    
-    /**
-     * Returns an emoji based on the product name for visual representation.
-     */
-    private String getProductEmoji(String productName) {
-        String lower = productName.toLowerCase();
-        
-        if (lower.contains("cold") || lower.contains("iced")) {
-            return "🧊";
-        } else if (lower.contains("frappe") || lower.contains("blended")) {
-            return "🍧";
-        } else if (lower.contains("hot") || lower.contains("coffee") || lower.contains("tea")) {
-            return "☕";
-        } else if (lower.contains("soda") || lower.contains("cola")) {
-            return "🥤";
-        } else {
-            return "🍹";
-        }
     }
     
     private void refreshProductList() {
@@ -797,5 +756,42 @@ public class POSPanel extends JPanel {
     
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+    private class ProductListCellRenderer extends DefaultListCellRenderer {
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                      boolean isSelected, boolean cellHasFocus) {
+            JPanel panel = new JPanel(new BorderLayout(10, 0));
+            panel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+            
+            if (isSelected) {
+                panel.setBackground(list.getSelectionBackground());
+                panel.setForeground(list.getSelectionForeground());
+            } else {
+                panel.setBackground(list.getBackground());
+                panel.setForeground(list.getForeground());
+            }
+            
+            // Parse the display string to extract name and price
+            String displayStr = value.toString();
+            String[] parts = displayStr.split("  -  ");
+            String name = parts.length > 0 ? parts[0] : displayStr;
+            String price = parts.length > 1 ? parts[1] : "";
+            
+            // Left-aligned product name
+            JLabel nameLabel = new JLabel(name);
+            nameLabel.setFont(PLAIN14);
+            nameLabel.setForeground(panel.getForeground());
+            
+            // Right-aligned price
+            JLabel priceLabel = new JLabel(price);
+            priceLabel.setFont(BOLD12);
+            priceLabel.setForeground(panel.getForeground());
+            
+            panel.add(nameLabel, BorderLayout.WEST);
+            panel.add(priceLabel, BorderLayout.EAST);
+            
+            return panel;
+        }
     }
 }
