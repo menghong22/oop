@@ -16,18 +16,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
-/**
- * POS Panel - The main order-taking screen.
- * 
- * WHY THIS EXISTS:
- * This is where the magic happens. Baristas use this screen to:
- * - Search for drinks (by name or category)
- * - Add drinks to the cart
- * - Adjust quantities (+/- buttons)
- * - See running totals (subtotal, tax, total)
- * - Process payment (cash or card)
- * - Complete the sale
- */
 public class POSPanel extends JPanel {
     
     private final AppContext context;

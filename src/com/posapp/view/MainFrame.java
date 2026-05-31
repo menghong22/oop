@@ -39,7 +39,7 @@ public class MainFrame extends JFrame {
         } catch (Exception e) {
             System.err.println("Logo not found: " + e.getMessage());
         }
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {

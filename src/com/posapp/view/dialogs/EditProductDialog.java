@@ -7,11 +7,6 @@ import java.math.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Dialog for editing an existing product.
- * 
- * @author POS Team
- */
 public class EditProductDialog extends JDialog {
     
     private final AppContext context;

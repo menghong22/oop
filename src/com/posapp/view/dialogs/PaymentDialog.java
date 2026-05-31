@@ -8,18 +8,6 @@ import java.math.BigDecimal;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Payment Dialog - Handles cash and card payment input.
- * 
- * WHY THIS EXISTS:
- * When a customer is ready to pay, the barista needs to:
- * - For CASH: Enter how much the customer gave, see the change
- * - For CARD: Enter the last 4 digits of the card for reference
- * 
- * This dialog collects that information before completing the sale.
- * 
- * @author POS Team
- */
 public class PaymentDialog extends JDialog {
     
     private boolean paymentConfirmed = false;

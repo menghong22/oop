@@ -16,20 +16,6 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Receipt Dialog - Displays receipt after a completed sale.
- * 
- * WHY THIS EXISTS:
- * After every sale, the customer (and barista) need to see:
- * - What was purchased
- * - How much was paid
- * - The change (for cash payments)
- * 
- * This dialog shows a nicely formatted receipt and offers
- * a "Print" button to send it to the thermal printer.
- * 
- * @author POS Team
- */
 public class ReceiptDialog extends JDialog {
     
     private final Sale sale;

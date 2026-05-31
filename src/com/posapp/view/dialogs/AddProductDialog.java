@@ -7,11 +7,6 @@ import java.math.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Dialog for adding a new product to the menu.
- * 
- * @author POS Team
- */
 public class AddProductDialog extends JDialog {
     
     private final AppContext context;

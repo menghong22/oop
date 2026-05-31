@@ -11,11 +11,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
-/**
- * Reports Panel - Sales analytics and reporting.
- * 
- * @author POS Team
- */
 public class ReportsPanel extends JPanel {
     
     private final AppContext context;
