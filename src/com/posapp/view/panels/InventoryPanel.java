@@ -10,6 +10,7 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
  * Inventory Panel - Product management screen.
@@ -162,6 +163,35 @@ public class InventoryPanel extends JPanel {
         productTable.getColumnModel().getColumn(3).setPreferredWidth(60);
         productTable.getColumnModel().getColumn(4).setPreferredWidth(80);
         productTable.getColumnModel().getColumn(5).setPreferredWidth(80);
+        
+        // Center align ID, Price, Stock, Category, and Status columns
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        
+        productTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer); // ID
+        productTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer); // Price
+        productTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer); // Stock
+        productTable.getColumnModel().getColumn(4).setCellRenderer(centerRenderer); // Category
+        
+        // Status column with conditional coloring
+        DefaultTableCellRenderer statusRenderer = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                JLabel label = (JLabel) c;
+                label.setHorizontalAlignment(JLabel.CENTER);
+                
+                if (value != null && "Active".equals(value.toString())) {
+                    label.setForeground(CAFE_GREEN);
+                } else {
+                    label.setForeground(CAFE_RED);
+                }
+                
+                return label;
+            }
+        };
+        productTable.getColumnModel().getColumn(5).setCellRenderer(statusRenderer); // Status
         
         JScrollPane scrollPane = new JScrollPane(productTable);
         scrollPane.setBorder(BorderFactory.createTitledBorder(
