@@ -45,6 +45,10 @@ public class SalesController {
     }
     
     public void addToCart(Product product, int quantity) {
+        addToCart(product, product.getName(), quantity);
+    }
+
+    public void addToCart(Product product, String displayName, int quantity) {
         if (product.getStock() < quantity) {
             throw new IllegalStateException(
                 "Not enough stock for " + product.getName() + 
@@ -53,7 +57,8 @@ public class SalesController {
         
         boolean found = false;
         for (SaleItem item : currentSale.getItems()) {
-            if (item.getProductId().equals(product.getId())) {
+            if (item.getProductId().equals(product.getId()) &&
+                item.getProductName().equals(displayName)) {
                 item.setQuantity(item.getQuantity() + quantity);
                 found = true;
                 break;
@@ -62,6 +67,9 @@ public class SalesController {
         
         if (!found) {
             SaleItem newItem = new SaleItem(product, quantity);
+            if (!displayName.equals(product.getName())) {
+                newItem.setProductName(displayName);
+            }
             currentSale.addItem(newItem);
         }
         

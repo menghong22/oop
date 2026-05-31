@@ -477,7 +477,8 @@ public class POSPanel extends JPanel {
         addWithOptionsBtn.setBackground(CAFE_GREEN);
         addWithOptionsBtn.setForeground(Color.WHITE);
         addWithOptionsBtn.setFocusPainted(false);
-        addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart());
+        addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart(true));
+        addWithOptionsBtn.setPreferredSize(new Dimension(150, 35));
         
         gbc.gridy = 6;
         gbc.gridx = 0;
@@ -564,6 +565,10 @@ public class POSPanel extends JPanel {
     }
     
     private void addSelectedProductToCart() {
+        addSelectedProductToCart(false);
+    }
+
+    private void addSelectedProductToCart(boolean useSizeOption) {
         int selectedIndex = productList.getSelectedIndex();
         if (selectedIndex < 0) {
             JOptionPane.showMessageDialog(this,
@@ -574,9 +579,18 @@ public class POSPanel extends JPanel {
         }
         
         Product selectedProduct = currentProducts.get(selectedIndex);
+        String displayName = selectedProduct.getName();
+        if (useSizeOption && sizeComboBox != null) {
+            String selectedSize = (String) sizeComboBox.getSelectedItem();
+            displayName = selectedProduct.getName() + " (" + selectedSize + ")";
+        }
         
         try {
-            context.getSalesController().addToCart(selectedProduct);
+            if (useSizeOption) {
+                context.getSalesController().addToCart(selectedProduct, displayName, 1);
+            } else {
+                context.getSalesController().addToCart(selectedProduct);
+            }
             refreshCartDisplay();
         } catch (IllegalStateException e) {
             JOptionPane.showMessageDialog(this,
