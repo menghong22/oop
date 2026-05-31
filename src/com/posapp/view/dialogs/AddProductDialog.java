@@ -1,7 +1,6 @@
 package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
-import com.posapp.model.Category;
 import com.posapp.model.Product;
 import java.awt.*;
 import java.math.*;
@@ -22,8 +21,7 @@ public class AddProductDialog extends JDialog {
     private JTextField priceField;
     private JTextField costField;
     private JTextField stockField;
-    private JComboBox<Category> categoryCombo;
-    private DefaultComboBoxModel<Category> categoryModel;
+    private JComboBox<String> categoryCombo;
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
@@ -85,31 +83,11 @@ public class AddProductDialog extends JDialog {
         gbc.gridx = 0; gbc.gridy = 4;
         formPanel.add(createLabel("Category:"), gbc);
         gbc.gridx = 1;
-        
-        categoryModel = new DefaultComboBoxModel<>();
-        categoryCombo = new JComboBox<>(categoryModel);
+        categoryCombo = new JComboBox<>(new String[]{
+            "1 - Cold Drinks", "2 - Hot Drinks", "3 - Frappe", "4 - Soda"
+        });
         categoryCombo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        
-        // Load existing categories
-        loadCategories();
-        
-        // Add "Create New Category" option
-        categoryModel.addElement(null); // Separator position
-        
-        JPanel categoryPanel = new JPanel(new BorderLayout(5, 0));
-        categoryPanel.setBackground(Color.WHITE);
-        categoryPanel.add(categoryCombo, BorderLayout.CENTER);
-        
-        JButton addCategoryBtn = new JButton("+ New");
-        addCategoryBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        addCategoryBtn.setBackground(new Color(255, 152, 0)); // Orange
-        addCategoryBtn.setForeground(Color.WHITE);
-        addCategoryBtn.setFocusPainted(false);
-        addCategoryBtn.setPreferredSize(new Dimension(70, 30));
-        addCategoryBtn.addActionListener(e -> openNewCategoryDialog());
-        
-        categoryPanel.add(addCategoryBtn, BorderLayout.EAST);
-        formPanel.add(categoryPanel, gbc);
+        formPanel.add(categoryCombo, gbc);
         
         mainPanel.add(formPanel, BorderLayout.CENTER);
         
@@ -165,15 +143,10 @@ public class AddProductDialog extends JDialog {
                 return;
             }
             
-            Category selectedCategory = (Category) categoryCombo.getSelectedItem();
-            if (selectedCategory == null) {
-                showError("Please select a category!");
-                return;
-            }
+            int categoryId = categoryCombo.getSelectedIndex() + 1;
             
-            Product product = new Product(name, price, stock, selectedCategory.getId());
+            Product product = new Product(name, price, stock, categoryId);
             product.setCost(cost);
-            product.setCategory(selectedCategory);
             
             context.getInventoryController().addProduct(product);
             
@@ -189,48 +162,6 @@ public class AddProductDialog extends JDialog {
     
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-    }
-    
-    private void loadCategories() {
-        // Default categories
-        categoryModel.addElement(new Category(1, "Cold Drinks"));
-        categoryModel.addElement(new Category(2, "Hot Drinks"));
-        categoryModel.addElement(new Category(3, "Frappe"));
-        categoryModel.addElement(new Category(4, "Soda"));
-        
-        // Set the first category as default
-        if (categoryModel.getSize() > 0) {
-            categoryCombo.setSelectedIndex(0);
-        }
-    }
-    
-    private void openNewCategoryDialog() {
-        String categoryName = JOptionPane.showInputDialog(this, 
-            "Enter new category name:", 
-            "New Category", 
-            JOptionPane.PLAIN_MESSAGE);
-        
-        if (categoryName != null && !categoryName.trim().isEmpty()) {
-            // For now, generate a new ID (in production, this should be from database)
-            int newId = categoryModel.getSize(); // Simple ID generation
-            
-            Category newCategory = new Category(newId, categoryName.trim());
-            
-            // Insert before the null separator
-            if (categoryModel.getSize() > 0 && categoryModel.getElementAt(categoryModel.getSize() - 1) == null) {
-                categoryModel.insertElementAt(newCategory, categoryModel.getSize() - 1);
-            } else {
-                categoryModel.addElement(newCategory);
-            }
-            
-            // Select the newly created category
-            categoryCombo.setSelectedItem(newCategory);
-            
-            JOptionPane.showMessageDialog(this, 
-                "Category \"" + categoryName + "\" created successfully!", 
-                "Success", 
-                JOptionPane.INFORMATION_MESSAGE);
-        }
     }
     
     public boolean isProductAdded() {
