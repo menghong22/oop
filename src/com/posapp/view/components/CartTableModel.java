@@ -3,7 +3,6 @@ package com.posapp.view.components;
 import com.posapp.model.Sale;
 import com.posapp.model.SaleItem;
 import com.posapp.util.CurrencyUtil;
-
 import javax.swing.table.AbstractTableModel;
 
 /**
@@ -92,7 +91,7 @@ public class CartTableModel extends AbstractTableModel {
         
         switch (columnIndex) {
             case 0: // Product Name
-                return item.getProductName();
+                return item.getDisplayName();
             case 1: // Quantity
                 return item.getQuantity();
             case 2: // Unit Price

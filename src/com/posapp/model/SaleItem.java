@@ -40,6 +40,7 @@ public class SaleItem {
     private int quantity;          // How many units? (always > 0)
     private BigDecimal unitPrice;  // Price per unit at time of sale
     private BigDecimal totalPrice; // quantity × unitPrice
+    private String sugarLevel;     // Sugar level selected for the drink
     
     // ===== CONSTRUCTORS =====
     
@@ -48,6 +49,7 @@ public class SaleItem {
      */
     public SaleItem() {
         this.quantity = 1;
+        this.sugarLevel = "100";
     }
     
     /**
@@ -58,11 +60,24 @@ public class SaleItem {
      * @param quantity How many units
      */
     public SaleItem(Product product, int quantity) {
+        this(product, quantity, "100");
+    }
+    
+    /**
+     * Creates a sale item from a product, quantity, and sugar level.
+     * This is used when the user selects a sugar level for a drink.
+     * 
+     * @param product The product being sold
+     * @param quantity How many units
+     * @param sugarLevel The percentage sugar level
+     */
+    public SaleItem(Product product, int quantity, String sugarLevel) {
         this();
         this.productId = product.getId();
         this.productName = product.getName();
         this.quantity = quantity;
         this.unitPrice = product.getPrice();
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
         // Calculate the line total
         this.totalPrice = product.getPrice()
                 .multiply(BigDecimal.valueOf(quantity))
@@ -74,7 +89,8 @@ public class SaleItem {
      */
     public SaleItem(Integer id, Integer saleId, Integer productId, 
                     String productName, int quantity, 
-                    BigDecimal unitPrice, BigDecimal totalPrice) {
+                    BigDecimal unitPrice, BigDecimal totalPrice,
+                    String sugarLevel) {
         this.id = id;
         this.saleId = saleId;
         this.productId = productId;
@@ -82,6 +98,7 @@ public class SaleItem {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.totalPrice = totalPrice;
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
     }
     
     // ===== GETTERS & SETTERS =====
@@ -148,6 +165,24 @@ public class SaleItem {
         this.totalPrice = totalPrice;
     }
     
+    public String getSugarLevel() {
+        return sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
+    }
+    
+    public void setSugarLevel(String sugarLevel) {
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
+    }
+    
+    /**
+     * Returns the product display name including sugar level when needed.
+     */
+    public String getDisplayName() {
+        if (getSugarLevel().equals("100")) {
+            return productName;
+        }
+        return productName + " (" + getSugarLevel() + "% sugar)";
+    }
+    
     // ===== HELPER METHODS =====
     
     /**
@@ -177,6 +212,6 @@ public class SaleItem {
     
     @Override
     public String toString() {
-        return quantity + "× " + productName + " @ " + unitPrice + " = " + totalPrice;
+        return quantity + "× " + getDisplayName() + " @ " + unitPrice + " = " + totalPrice;
     }
 }

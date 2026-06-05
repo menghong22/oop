@@ -29,6 +29,7 @@ public class Product {
     private Integer id;              // SERIAL PRIMARY KEY
     private String name;             // "Hot Latte", "Strawberry Frappe"
     private String barcode;          // Optional barcode for scanner
+    private String imagePath;        // Local file path or URL for the product picture
     private BigDecimal price;        // Selling price (MUST be BigDecimal!)
     private BigDecimal cost;         // Cost price for profit calculation
     private int stock;               // Current quantity in inventory
@@ -65,12 +66,13 @@ public class Product {
     /**
      * Full constructor for loading from database.
      */
-    public Product(Integer id, String name, String barcode, BigDecimal price, 
+    public Product(Integer id, String name, String barcode, String imagePath, BigDecimal price, 
                    BigDecimal cost, int stock, int minStock, Integer categoryId,
                    boolean isActive, int version, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.name = name;
         this.barcode = barcode;
+        this.imagePath = imagePath;
         this.price = price;
         this.cost = cost;
         this.stock = stock;
@@ -106,6 +108,14 @@ public class Product {
     
     public void setBarcode(String barcode) {
         this.barcode = barcode;
+    }
+    
+    public String getImagePath() {
+        return imagePath;
+    }
+    
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
     
     public BigDecimal getPrice() {

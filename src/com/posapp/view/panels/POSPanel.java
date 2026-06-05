@@ -1,24 +1,23 @@
 package com.posapp.view.panels;
 
 import com.posapp.AppContext;
+import com.posapp.model.Category;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
-import com.posapp.model.SaleItem;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
 import com.posapp.view.components.NumberPad;
 import com.posapp.view.dialogs.PaymentDialog;
 import com.posapp.view.dialogs.ReceiptDialog;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 
 /**
  * POS Panel - The main order-taking screen.
@@ -54,8 +53,8 @@ public class POSPanel extends JPanel {
     // ===== LEFT PANEL: Product Selection =====
     private JTextField searchField;
     private JPanel categoryButtonPanel;
-    private JList<String> productList;
-    private DefaultListModel<String> productListModel;
+    private JList<Product> productList;
+    private DefaultListModel<Product> productListModel;
     private java.util.List<Product> currentProducts;  // Stores actual Product objects
     
     // ===== MIDDLE PANEL: Cart =====
@@ -159,14 +158,9 @@ public class POSPanel extends JPanel {
         searchPanel.add(searchField, BorderLayout.CENTER);
         
         // ===== CATEGORY BUTTONS =====
-        categoryButtonPanel = new JPanel(new GridLayout(2, 2, 5, 5));
+        categoryButtonPanel = new JPanel(new GridLayout(0, 2, 5, 5));
         categoryButtonPanel.setBackground(Color.WHITE);
-        
-        // Category buttons with café-themed colors
-        addCategoryButton(categoryButtonPanel, "🧊 Cold Drinks", new Color(33, 150, 243), 1);
-        addCategoryButton(categoryButtonPanel, "☕ Hot Drinks", new Color(211, 47, 47), 2);
-        addCategoryButton(categoryButtonPanel, "🍧 Frappe", new Color(156, 39, 176), 3);
-        addCategoryButton(categoryButtonPanel, "🥤 Soda", new Color(76, 175, 80), 4);
+        loadCategoryButtons();
         
         JPanel searchAndCategories = new JPanel(new BorderLayout(5, 5));
         searchAndCategories.setBackground(Color.WHITE);
@@ -178,9 +172,11 @@ public class POSPanel extends JPanel {
         // ===== PRODUCT LIST =====
         productListModel = new DefaultListModel<>();
         productList = new JList<>(productListModel);
+        productList.setCellRenderer(new ProductListCellRenderer());
         productList.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
+        productList.setFixedCellHeight(64);
         
         // Double-click to add to cart
         productList.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -209,6 +205,74 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
+    private class ProductListCellRenderer extends JPanel implements ListCellRenderer<Product> {
+        private final JLabel iconLabel = new JLabel();
+        private final JLabel textLabel = new JLabel();
+
+        ProductListCellRenderer() {
+            setLayout(new BorderLayout(8, 8));
+            setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+            textLabel.setVerticalAlignment(SwingConstants.CENTER);
+            textLabel.setOpaque(false);
+            add(iconLabel, BorderLayout.WEST);
+            add(textLabel, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(
+                JList<? extends Product> list,
+                Product product,
+                int index,
+                boolean isSelected,
+                boolean cellHasFocus) {
+
+            if (product != null) {
+                String text = String.format("<html><b>%s</b><br>%s</html>",
+                        product.getName(),
+                        CurrencyUtil.format(product.getPrice()));
+                textLabel.setText(text);
+                ImageIcon icon = loadProductIcon(product);
+                if (icon != null) {
+                    iconLabel.setIcon(icon);
+                    iconLabel.setText("");
+                } else {
+                    iconLabel.setIcon(null);
+                    iconLabel.setText("🖼");
+                }
+            } else {
+                textLabel.setText("");
+                iconLabel.setIcon(null);
+                iconLabel.setText("");
+            }
+
+            if (isSelected) {
+                setBackground(CAFE_BROWN);
+                textLabel.setForeground(Color.WHITE);
+                iconLabel.setForeground(Color.WHITE);
+            } else {
+                setBackground(Color.WHITE);
+                textLabel.setForeground(Color.BLACK);
+                iconLabel.setForeground(Color.DARK_GRAY);
+            }
+            setOpaque(true);
+            return this;
+        }
+
+        private ImageIcon loadProductIcon(Product product) {
+            String imagePath = product.getImagePath();
+            if (imagePath == null || imagePath.trim().isEmpty()) {
+                return null;
+            }
+            java.io.File imageFile = new java.io.File(imagePath);
+            if (!imageFile.exists()) {
+                return null;
+            }
+            ImageIcon icon = new ImageIcon(imagePath);
+            Image scaled = icon.getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH);
+            return new ImageIcon(scaled);
+        }
+    }
+    
     /**
      * Creates a category filter button.
      */
@@ -220,6 +284,43 @@ public class POSPanel extends JPanel {
         button.setFocusPainted(false);
         button.addActionListener(e -> loadProductsByCategory(categoryId));
         panel.add(button);
+    }
+
+    private void loadCategoryButtons() {
+        List<Category> categories = context.getCategoryDAO().findAll();
+        categoryButtonPanel.removeAll();
+
+        if (categories.isEmpty()) {
+            addCategoryButton(categoryButtonPanel, "🧊 Cold Drinks", CAFE_BLUE, 1);
+            addCategoryButton(categoryButtonPanel, "☕ Hot Drinks", CAFE_RED, 2);
+            addCategoryButton(categoryButtonPanel, "🍧 Frappe", new Color(156, 39, 176), 3);
+            addCategoryButton(categoryButtonPanel, "🥤 Soda", CAFE_GREEN, 4);
+        } else {
+            for (int i = 0; i < categories.size(); i++) {
+                Category category = categories.get(i);
+                addCategoryButton(categoryButtonPanel,
+                        category.getName(),
+                        getCategoryColor(i),
+                        category.getId());
+            }
+        }
+
+        categoryButtonPanel.revalidate();
+        categoryButtonPanel.repaint();
+    }
+
+    private Color getCategoryColor(int index) {
+        Color[] colors = {
+            CAFE_BLUE,
+            CAFE_RED,
+            new Color(156, 39, 176),
+            CAFE_GREEN,
+            new Color(255, 152, 0),
+            new Color(63, 81, 181),
+            new Color(233, 30, 99),
+            new Color(0, 150, 136)
+        };
+        return colors[index % colors.length];
     }
     
     /**
@@ -276,6 +377,12 @@ public class POSPanel extends JPanel {
         removeBtn.setForeground(Color.WHITE);
         removeBtn.addActionListener(e -> removeSelectedItem());
         
+        JButton editSugarBtn = new JButton("🍬 Change Sugar");
+        editSugarBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        editSugarBtn.setBackground(new Color(255, 193, 7));
+        editSugarBtn.setForeground(Color.BLACK);
+        editSugarBtn.addActionListener(e -> editSelectedItemSugar());
+        
         clearCartBtn = new JButton("🗑️ Clear All");
         clearCartBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         clearCartBtn.setBackground(Color.DARK_GRAY);
@@ -285,6 +392,7 @@ public class POSPanel extends JPanel {
         controlPanel.add(increaseBtn);
         controlPanel.add(decreaseBtn);
         controlPanel.add(removeBtn);
+        controlPanel.add(editSugarBtn);
         controlPanel.add(clearCartBtn);
         
         panel.add(controlPanel, BorderLayout.SOUTH);
@@ -473,8 +581,7 @@ public class POSPanel extends JPanel {
     private void updateProductListModel(java.util.List<Product> products) {
         productListModel.clear();
         for (Product product : products) {
-            String display = product.getName() + "  —  " + CurrencyUtil.format(product.getPrice());
-            productListModel.addElement(display);
+            productListModel.addElement(product);
         }
     }
     
@@ -493,10 +600,14 @@ public class POSPanel extends JPanel {
             return;
         }
         
-        Product selectedProduct = currentProducts.get(selectedIndex);
+        Product selectedProduct = productList.getSelectedValue();
+        String sugarLevel = promptSugarLevel();
+        if (sugarLevel == null) {
+            return; // User cancelled sugar selection
+        }
         
         try {
-            context.getSalesController().addToCart(selectedProduct);
+            context.getSalesController().addToCart(selectedProduct, sugarLevel);
             refreshCartDisplay();
         } catch (IllegalStateException e) {
             JOptionPane.showMessageDialog(this,
@@ -549,6 +660,52 @@ public class POSPanel extends JPanel {
         
         context.getSalesController().removeFromCart(selectedRow);
         refreshCartDisplay();
+    }
+    
+    private void editSelectedItemSugar() {
+        int selectedRow = cartTable.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this,
+                "Please select an item in the cart first!",
+                "No Selection",
+                JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        Sale currentSale = context.getSalesController().getCurrentSale();
+        if (currentSale == null || selectedRow >= currentSale.getItems().size()) {
+            return;
+        }
+        
+        String currentSugar = currentSale.getItems().get(selectedRow).getSugarLevel();
+        String sugarLevel = promptSugarLevel(currentSugar);
+        if (sugarLevel == null) {
+            return;
+        }
+        
+        context.getSalesController().updateItemSugarLevel(selectedRow, sugarLevel);
+        refreshCartDisplay();
+    }
+    
+    private String promptSugarLevel() {
+        return promptSugarLevel("100");
+    }
+    
+    private String promptSugarLevel(String currentSugar) {
+        String[] options = {"0", "25", "50", "75", "100"};
+        String sugarLevel = (String) JOptionPane.showInputDialog(
+            this,
+            "Select sugar level for this drink:",
+            "Sugar Level",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            options,
+            currentSugar != null ? currentSugar : "100"
+        );
+        if (sugarLevel == null) {
+            return null;
+        }
+        return sugarLevel;
     }
     
     /**

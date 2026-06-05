@@ -114,8 +114,8 @@ public interface ProductDAO {
      * @param product The product to save (without ID)
      * @return The saved product (with generated ID)
      * 
-     * SQL: INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id) 
-     *      VALUES (?, ?, ?, ?, ?, ?, ?)
+     * SQL: INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) 
+     *      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      */
     Product save(Product product);
     
@@ -165,7 +165,7 @@ public interface ProductDAO {
      */
     void activate(Integer productId);
     
-    /**
+    /** 
      * Counts total active products.
      * Used for dashboard statistics.
      * 

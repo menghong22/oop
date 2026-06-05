@@ -2,10 +2,12 @@ package com.posapp.view.components;
 
 import com.posapp.model.Product;
 import com.posapp.util.CurrencyUtil;
-
-import javax.swing.table.AbstractTableModel;
+import java.awt.*;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
 
 /**
  * Table model for the product list in Inventory Panel.
@@ -16,17 +18,18 @@ import java.util.List;
  * 
  * COLUMNS:
  * 1. ID - Product ID number
- * 2. Name - Product name
- * 3. Price - Selling price
- * 4. Stock - Current quantity
- * 5. Category - Category ID (we show the number for now)
- * 6. Status - Active/Inactive
+ * 2. Image - Product image preview
+ * 3. Name - Product name
+ * 4. Price - Selling price
+ * 5. Stock - Current quantity
+ * 6. Category - Category ID (we show the number for now)
+ * 7. Status - Active/Inactive
  * 
  * @author POS Team
  */
 public class ProductTableModel extends AbstractTableModel {
     
-    private final String[] columnNames = {"ID", "Name", "Price", "Stock", "Category", "Status"};
+private final String[] columnNames = {"ID", "Image", "Name", "Price", "Stock", "Category", "Status"};
     private List<Product> products;
     
     /**
@@ -108,15 +111,16 @@ public class ProductTableModel extends AbstractTableModel {
     public Class<?> getColumnClass(int columnIndex) {
         switch (columnIndex) {
             case 0: return Integer.class;   // ID
-            case 1: return String.class;    // Name
-            case 2: return String.class;    // Price (formatted)
-            case 3: return Integer.class;   // Stock
-            case 4: return String.class;    // Category
-            case 5: return String.class;    // Status
+            case 1: return Icon.class;      // Image
+            case 2: return String.class;    // Name
+            case 3: return String.class;    // Price (formatted)
+            case 4: return Integer.class;   // Stock
+            case 5: return String.class;    // Category
+            case 6: return String.class;    // Status
             default: return Object.class;
         }
     }
-    
+
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         if (rowIndex < 0 || rowIndex >= products.size()) {
@@ -127,20 +131,31 @@ public class ProductTableModel extends AbstractTableModel {
         
         switch (columnIndex) {
             case 0: return product.getId();
-            case 1: return product.getName();
-            case 2: return CurrencyUtil.format(product.getPrice());
-            case 3: return product.getStock();
-            case 4: 
-                // Show category ID (we could look up the name later)
+            case 1: return loadProductIcon(product);
+            case 2: return product.getName();
+            case 3: return CurrencyUtil.format(product.getPrice());
+            case 4: return product.getStock();
+            case 5: 
                 return product.getCategoryId() != null ? 
                     "Cat #" + product.getCategoryId() : "None";
-            case 5: return product.isActive() ? "✅ Active" : "❌ Inactive";
+            case 6: return product.isActive() ? "✅ Active" : "❌ Inactive";
             default: return null;
         }
     }
-    
-    @Override
-    public boolean isCellEditable(int rowIndex, int columnIndex) {
-        return false; // No direct cell editing
+
+    private Icon loadProductIcon(Product product) {
+        String imagePath = product.getImagePath();
+        if (imagePath == null || imagePath.trim().isEmpty()) {
+            return null;
+        }
+
+        File imageFile = new File(imagePath);
+        if (!imageFile.exists()) {
+            return null;
+        }
+
+        ImageIcon icon = new ImageIcon(imagePath);
+        Image image = icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
+        return new ImageIcon(image);
     }
 }

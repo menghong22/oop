@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
 import javax.print.PrintService;
 import javax.print.PrintServiceLookup;
 import javax.print.attribute.HashPrintRequestAttributeSet;
@@ -136,19 +135,23 @@ public class ReceiptPrinterUtil {
         private int quantity;
         private BigDecimal unitPrice;
         private BigDecimal totalPrice;
+        private String sugarLevel;
         
         public ReceiptLineItem(String productName, int quantity, 
-                               BigDecimal unitPrice, BigDecimal totalPrice) {
+                               BigDecimal unitPrice, BigDecimal totalPrice,
+                               String sugarLevel) {
             this.productName = productName;
             this.quantity = quantity;
             this.unitPrice = unitPrice;
             this.totalPrice = totalPrice;
+            this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
         }
         
         public String getProductName() { return productName; }
         public int getQuantity() { return quantity; }
         public BigDecimal getUnitPrice() { return unitPrice; }
         public BigDecimal getTotalPrice() { return totalPrice; }
+        public String getSugarLevel() { return sugarLevel; }
     }
     
     /**
@@ -195,6 +198,11 @@ public class ReceiptPrinterUtil {
             String total = CurrencyUtil.formatPlain(item.getTotalPrice());
             
             sb.append(String.format("%-16s %3s %8s", name, qty, total)).append("\n");
+
+            if (item.getSugarLevel() != null && !item.getSugarLevel().equals("100")) {
+                String sugarText = "  " + item.getSugarLevel() + "% sugar";
+                sb.append(truncate(sugarText, PAPER_WIDTH_CHARS)).append("\n");
+            }
             
             // If quantity > 1, show unit price on next line
             if (item.getQuantity() > 1) {

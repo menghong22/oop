@@ -34,7 +34,7 @@ import javax.swing.UIManager;
  * Windows: run.bat
  * Mac/Linux: ./run.sh
  * 
- * @author Chin Menghong - Team Leader
+ * @author Ouk Puthirith
  */
 public class Main {
     

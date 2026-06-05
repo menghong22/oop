@@ -6,14 +6,13 @@ import com.posapp.util.CurrencyUtil;
 import com.posapp.util.ReceiptPrinterUtil;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptData;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptLineItem;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 /**
  * Receipt Dialog - Displays receipt after a completed sale.
@@ -114,7 +113,7 @@ public class ReceiptDialog extends JDialog {
             JPanel itemRow = new JPanel(new BorderLayout());
             itemRow.setBackground(Color.WHITE);
             
-            JLabel nameLabel = new JLabel(item.getProductName());
+            JLabel nameLabel = new JLabel(item.getDisplayName());
             nameLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
             
             JPanel itemDetails = new JPanel(new GridLayout(1, 3));
@@ -217,12 +216,14 @@ public class ReceiptDialog extends JDialog {
             // Build receipt data
             List<ReceiptLineItem> items = new ArrayList<>();
             for (SaleItem item : sale.getItems()) {
-                items.add(new ReceiptLineItem(
+                ReceiptLineItem receiptItem = new ReceiptLineItem(
                     item.getProductName(),
                     item.getQuantity(),
                     item.getUnitPrice(),
-                    item.getTotalPrice()
-                ));
+                    item.getTotalPrice(),
+                    item.getSugarLevel()
+                );
+                items.add(receiptItem);
             }
             
             ReceiptData data = new ReceiptData.Builder()
