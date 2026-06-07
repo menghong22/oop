@@ -1,9 +1,12 @@
 package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
+import com.posapp.model.Category;
 import com.posapp.model.Product;
 import java.awt.*;
 import java.math.*;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
@@ -11,12 +14,16 @@ public class AddProductDialog extends JDialog {
     
     private final AppContext context;
     private boolean productAdded = false;
+    private List<Category> categories = new ArrayList<>();
     
     private JTextField nameField;
     private JTextField priceField;
     private JTextField costField;
     private JTextField stockField;
+    private JTextField imagePathField;
+    private JLabel imagePreviewLabel;
     private JComboBox<String> categoryCombo;
+    private String selectedImagePath;
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
@@ -24,6 +31,7 @@ public class AddProductDialog extends JDialog {
     public AddProductDialog(JFrame parent, AppContext context) {
         super(parent, "Add New Product", true);
         this.context = context;
+        loadCategories();
         
         initComponents();
         pack();
@@ -76,12 +84,39 @@ public class AddProductDialog extends JDialog {
         formPanel.add(stockField, gbc);
         
         gbc.gridx = 0; gbc.gridy = 4;
+        formPanel.add(createLabel("Image:"), gbc);
+        gbc.gridx = 1;
+        JPanel imagePanel = new JPanel(new BorderLayout(5, 0));
+        imagePanel.setBackground(Color.WHITE);
+        imagePathField = new JTextField();
+        imagePathField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        imagePathField.setEditable(false);
+        JButton browseButton = new JButton("Browse...");
+        browseButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        browseButton.addActionListener(e -> chooseImage());
+        imagePanel.add(imagePathField, BorderLayout.CENTER);
+        imagePanel.add(browseButton, BorderLayout.EAST);
+
+        JPanel imageWrapper = new JPanel(new BorderLayout(5, 5));
+        imageWrapper.setBackground(Color.WHITE);
+        imageWrapper.add(imagePanel, BorderLayout.NORTH);
+
+        imagePreviewLabel = new JLabel("No image selected", JLabel.CENTER);
+        imagePreviewLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        imagePreviewLabel.setForeground(CAFE_BROWN.darker());
+        imagePreviewLabel.setBorder(BorderFactory.createLineBorder(CAFE_BROWN, 1));
+        imagePreviewLabel.setPreferredSize(new Dimension(200, 100));
+        imageWrapper.add(imagePreviewLabel, BorderLayout.CENTER);
+
+        formPanel.add(imageWrapper, gbc);
+        
+        // Category
+        gbc.gridx = 0; gbc.gridy = 5;
         formPanel.add(createLabel("Category:"), gbc);
         gbc.gridx = 1;
-        categoryCombo = new JComboBox<>(new String[]{
-            "1 - Cold Drinks", "2 - Hot Drinks", "3 - Frappe", "4 - Soda"
-        });
+        categoryCombo = new JComboBox<>(getCategoryNames());
         categoryCombo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        categoryCombo.setEnabled(!categories.isEmpty());
         formPanel.add(categoryCombo, gbc);
         
         mainPanel.add(formPanel, BorderLayout.CENTER);
@@ -138,10 +173,12 @@ public class AddProductDialog extends JDialog {
                 return;
             }
             
-            int categoryId = categoryCombo.getSelectedIndex() + 1;
+            Integer categoryId = getSelectedCategoryId();
             
             Product product = new Product(name, price, stock, categoryId);
             product.setCost(cost);
+            product.setImagePath(selectedImagePath != null && !selectedImagePath.trim().isEmpty()
+                    ? selectedImagePath.trim() : null);
             
             context.getInventoryController().addProduct(product);
             
@@ -153,6 +190,71 @@ public class AddProductDialog extends JDialog {
         } catch (Exception e) {
             showError("Error: " + e.getMessage());
         }
+    }
+
+    private void loadCategories() {
+        categories = context.getCategoryDAO().findAll();
+    }
+
+    private String[] getCategoryNames() {
+        if (categories.isEmpty()) {
+            return new String[]{"No categories configured"};
+        }
+        return categories.stream()
+                .map(c -> c.getId() + " - " + c.getName())
+                .toArray(String[]::new);
+    }
+
+    private void chooseImage() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Select product image");
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.addChoosableFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Image files", "png", "jpg", "jpeg", "gif"));
+
+        int result = chooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            selectedImagePath = chooser.getSelectedFile().getAbsolutePath();
+            imagePathField.setText(selectedImagePath);
+            updateImagePreview(selectedImagePath);
+        }
+    }
+
+    private void updateImagePreview(String path) {
+        if (path == null || path.trim().isEmpty()) {
+            imagePreviewLabel.setText("No image selected");
+            imagePreviewLabel.setIcon(null);
+            return;
+        }
+
+        java.io.File imageFile = new java.io.File(path);
+        if (!imageFile.exists()) {
+            imagePreviewLabel.setText("Image not found");
+            imagePreviewLabel.setIcon(null);
+            return;
+        }
+
+        try {
+            ImageIcon icon = new ImageIcon(path);
+            Image scaled = icon.getImage().getScaledInstance(180, 90, Image.SCALE_SMOOTH);
+            imagePreviewLabel.setIcon(new ImageIcon(scaled));
+            imagePreviewLabel.setText("");
+        } catch (Exception e) {
+            imagePreviewLabel.setText("Invalid image file");
+            imagePreviewLabel.setIcon(null);
+        }
+    }
+
+    private Integer getSelectedCategoryId() {
+        if (categories.isEmpty()) {
+            return null;
+        }
+        int selectedIndex = categoryCombo.getSelectedIndex();
+        if (selectedIndex < 0 || selectedIndex >= categories.size()) {
+            return null;
+        }
+        return categories.get(selectedIndex).getId();
     }
     
     private void showError(String message) {

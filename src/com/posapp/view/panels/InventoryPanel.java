@@ -5,6 +5,7 @@ import com.posapp.model.Product;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.ProductTableModel;
 import com.posapp.view.dialogs.AddProductDialog;
+import com.posapp.view.dialogs.CategoryManagerDialog;
 import com.posapp.view.dialogs.EditProductDialog;
 import java.awt.*;
 import javax.swing.*;
@@ -82,6 +83,13 @@ public class InventoryPanel extends JPanel {
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
         
+        JButton manageCategoriesButton = new JButton("🗂️ Manage Categories");
+        manageCategoriesButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        manageCategoriesButton.setBackground(CAFE_BROWN);
+        manageCategoriesButton.setForeground(Color.WHITE);
+        manageCategoriesButton.setFocusPainted(false);
+        manageCategoriesButton.addActionListener(e -> openCategoryManagerDialog());
+        
         restockButton = new JButton("Restock");
         restockButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         restockButton.setBackground(CAFE_BROWN);
@@ -96,6 +104,7 @@ public class InventoryPanel extends JPanel {
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(toggleButton);
+        buttonPanel.add(manageCategoriesButton);
         buttonPanel.add(restockButton);
         buttonPanel.add(refreshButton);
         
@@ -122,6 +131,13 @@ public class InventoryPanel extends JPanel {
         toolbar.add(bottomToolbar, BorderLayout.CENTER);
         
         return toolbar;
+    }
+    
+    private void openCategoryManagerDialog() {
+        Frame parent = JOptionPane.getFrameForComponent(this);
+        CategoryManagerDialog dialog = new CategoryManagerDialog(parent, context);
+        dialog.setVisible(true);
+        refreshProductList();
     }
     
     private JScrollPane createProductTable() {

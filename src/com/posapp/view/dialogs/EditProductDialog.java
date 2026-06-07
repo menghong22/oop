@@ -1,9 +1,12 @@
 package com.posapp.view.dialogs;
 
 import com.posapp.AppContext;
+import com.posapp.model.Category;
 import com.posapp.model.Product;
 import java.awt.*;
 import java.math.*;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
@@ -12,12 +15,16 @@ public class EditProductDialog extends JDialog {
     private final AppContext context;
     private final Product product;
     private boolean productUpdated = false;
+    private List<Category> categories = new ArrayList<>();
     
     private JTextField nameField;
     private JTextField priceField;
     private JTextField costField;
     private JTextField stockField;
+    private JTextField imagePathField;
+    private JLabel imagePreviewLabel;
     private JComboBox<String> categoryCombo;
+    private String selectedImagePath;
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
@@ -26,6 +33,7 @@ public class EditProductDialog extends JDialog {
         super(parent, "Edit Product - " + product.getName(), true);
         this.context = context;
         this.product = product;
+        loadCategories();
         
         initComponents();
         loadProductData();
@@ -79,12 +87,38 @@ public class EditProductDialog extends JDialog {
         formPanel.add(stockField, gbc);
         
         gbc.gridx = 0; gbc.gridy = 4;
+        formPanel.add(createLabel("Image:"), gbc);
+        gbc.gridx = 1;
+        JPanel imagePanel = new JPanel(new BorderLayout(5, 0));
+        imagePanel.setBackground(Color.WHITE);
+        imagePathField = new JTextField();
+        imagePathField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        imagePathField.setEditable(false);
+        JButton browseButton = new JButton("Browse...");
+        browseButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        browseButton.addActionListener(e -> chooseImage());
+        imagePanel.add(imagePathField, BorderLayout.CENTER);
+        imagePanel.add(browseButton, BorderLayout.EAST);
+
+        JPanel imageWrapper = new JPanel(new BorderLayout(5, 5));
+        imageWrapper.setBackground(Color.WHITE);
+        imageWrapper.add(imagePanel, BorderLayout.NORTH);
+
+        imagePreviewLabel = new JLabel("No image selected", JLabel.CENTER);
+        imagePreviewLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        imagePreviewLabel.setForeground(CAFE_BROWN.darker());
+        imagePreviewLabel.setBorder(BorderFactory.createLineBorder(CAFE_BROWN, 1));
+        imagePreviewLabel.setPreferredSize(new Dimension(200, 100));
+        imageWrapper.add(imagePreviewLabel, BorderLayout.CENTER);
+
+        formPanel.add(imageWrapper, gbc);
+        
+        gbc.gridx = 0; gbc.gridy = 5;
         formPanel.add(createLabel("Category:"), gbc);
         gbc.gridx = 1;
-        categoryCombo = new JComboBox<>(new String[]{
-            "1 - Cold Drinks", "2 - Hot Drinks", "3 - Frappe", "4 - Soda"
-        });
+        categoryCombo = new JComboBox<>(getCategoryNames());
         categoryCombo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        categoryCombo.setEnabled(!categories.isEmpty());
         formPanel.add(categoryCombo, gbc);
         
         mainPanel.add(formPanel, BorderLayout.CENTER);
@@ -123,10 +157,17 @@ public class EditProductDialog extends JDialog {
         priceField.setText(product.getPrice().toString());
         costField.setText(product.getCost() != null ? product.getCost().toString() : "0.00");
         stockField.setText(String.valueOf(product.getStock()));
+        imagePathField.setText(product.getImagePath() != null ? product.getImagePath() : "");
+        selectedImagePath = product.getImagePath();
+        updateImagePreview(selectedImagePath);
         
-        if (product.getCategoryId() != null && product.getCategoryId() >= 1 && 
-            product.getCategoryId() <= 4) {
-            categoryCombo.setSelectedIndex(product.getCategoryId() - 1);
+        if (product.getCategoryId() != null) {
+            for (int i = 0; i < categories.size(); i++) {
+                if (product.getCategoryId().equals(categories.get(i).getId())) {
+                    categoryCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
         }
     }
     
@@ -148,7 +189,12 @@ public class EditProductDialog extends JDialog {
             product.setPrice(price);
             product.setCost(new BigDecimal(costField.getText().trim()));
             product.setStock(Integer.parseInt(stockField.getText().trim()));
-            product.setCategoryId(categoryCombo.getSelectedIndex() + 1);
+            product.setImagePath(imagePathField.getText().trim().isEmpty() ? null : imagePathField.getText().trim());
+
+            Integer categoryId = getSelectedCategoryId();
+            if (categoryId != null) {
+                product.setCategoryId(categoryId);
+            }
             
             context.getInventoryController().updateProduct(product);
             productUpdated = true;
@@ -159,6 +205,71 @@ public class EditProductDialog extends JDialog {
         } catch (Exception e) {
             showError("Error: " + e.getMessage());
         }
+    }
+
+    private void loadCategories() {
+        categories = context.getCategoryDAO().findAll();
+    }
+
+    private String[] getCategoryNames() {
+        if (categories.isEmpty()) {
+            return new String[]{"No categories configured"};
+        }
+        return categories.stream()
+                .map(c -> c.getId() + " - " + c.getName())
+                .toArray(String[]::new);
+    }
+
+    private void chooseImage() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Select product image");
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.addChoosableFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                "Image files", "png", "jpg", "jpeg", "gif"));
+
+        int result = chooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            selectedImagePath = chooser.getSelectedFile().getAbsolutePath();
+            imagePathField.setText(selectedImagePath);
+            updateImagePreview(selectedImagePath);
+        }
+    }
+
+    private void updateImagePreview(String path) {
+        if (path == null || path.trim().isEmpty()) {
+            imagePreviewLabel.setText("No image selected");
+            imagePreviewLabel.setIcon(null);
+            return;
+        }
+
+        java.io.File imageFile = new java.io.File(path);
+        if (!imageFile.exists()) {
+            imagePreviewLabel.setText("Image not found");
+            imagePreviewLabel.setIcon(null);
+            return;
+        }
+
+        try {
+            ImageIcon icon = new ImageIcon(path);
+            Image scaled = icon.getImage().getScaledInstance(180, 90, Image.SCALE_SMOOTH);
+            imagePreviewLabel.setIcon(new ImageIcon(scaled));
+            imagePreviewLabel.setText("");
+        } catch (Exception e) {
+            imagePreviewLabel.setText("Invalid image file");
+            imagePreviewLabel.setIcon(null);
+        }
+    }
+
+    private Integer getSelectedCategoryId() {
+        if (categories.isEmpty()) {
+            return null;
+        }
+        int selectedIndex = categoryCombo.getSelectedIndex();
+        if (selectedIndex < 0 || selectedIndex >= categories.size()) {
+            return null;
+        }
+        return categories.get(selectedIndex).getId();
     }
     
     private void showError(String message) {

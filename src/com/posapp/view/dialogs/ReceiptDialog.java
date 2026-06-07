@@ -88,7 +88,7 @@ public class ReceiptDialog extends JDialog {
             JPanel itemRow = new JPanel(new BorderLayout());
             itemRow.setBackground(Color.WHITE);
             
-            JLabel nameLabel = new JLabel(item.getProductName());
+            JLabel nameLabel = new JLabel(item.getDisplayName());
             nameLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
             
             JPanel itemDetails = new JPanel(new GridLayout(1, 3));
@@ -171,7 +171,8 @@ public class ReceiptDialog extends JDialog {
                 item.getProductName(),
                 item.getQuantity(),
                 item.getUnitPrice(),
-                item.getTotalPrice()
+                item.getTotalPrice(),
+                item.getSugarLevel()
             ));
         }
         

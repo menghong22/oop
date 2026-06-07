@@ -94,7 +94,7 @@ public class PostgresSaleDAO implements SaleDAO {
     
     private void insertSaleItem(Connection conn, SaleItem item) throws SQLException {
         String sql = "INSERT INTO sale_items (sale_id, product_id, product_name, " +
-                     "quantity, unit_price, total_price) VALUES (?, ?, ?, ?, ?, ?)";
+                     "quantity, unit_price, total_price, sugar_level) VALUES (?, ?, ?, ?, ?, ?, ?)";
         
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, item.getSaleId());
@@ -103,6 +103,7 @@ public class PostgresSaleDAO implements SaleDAO {
             stmt.setInt(4, item.getQuantity());
             stmt.setBigDecimal(5, item.getUnitPrice());
             stmt.setBigDecimal(6, item.getTotalPrice());
+            stmt.setString(7, item.getSugarLevel());
             stmt.executeUpdate();
         }
     }
@@ -449,6 +450,7 @@ public class PostgresSaleDAO implements SaleDAO {
         item.setQuantity(rs.getInt("quantity"));
         item.setUnitPrice(rs.getBigDecimal("unit_price"));
         item.setTotalPrice(rs.getBigDecimal("total_price"));
+        item.setSugarLevel(rs.getString("sugar_level"));
         return item;
     }
 }

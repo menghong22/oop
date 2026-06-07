@@ -11,17 +11,28 @@ public class SaleItem {
     private int quantity;
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
+    private String sugarLevel;
     
     public SaleItem() {
         this.quantity = 1;
+        this.sugarLevel = "100";
     }
     
     public SaleItem(Product product, int quantity) {
+        this(product, quantity, "100");
+    }
+    
+    public SaleItem(Product product, int quantity) {
+        this(product, quantity, "100");
+    }
+
+    public SaleItem(Product product, int quantity, String sugarLevel) {
         this();
         this.productId = product.getId();
         this.productName = product.getName();
         this.quantity = quantity;
         this.unitPrice = product.getPrice();
+        // Calculate the line total
         this.totalPrice = product.getPrice()
                 .multiply(BigDecimal.valueOf(quantity))
                 .setScale(2, java.math.RoundingMode.HALF_UP);
@@ -29,7 +40,8 @@ public class SaleItem {
     
     public SaleItem(Integer id, Integer saleId, Integer productId, 
                     String productName, int quantity, 
-                    BigDecimal unitPrice, BigDecimal totalPrice) {
+                    BigDecimal unitPrice, BigDecimal totalPrice,
+                    String sugarLevel) {
         this.id = id;
         this.saleId = saleId;
         this.productId = productId;
@@ -37,6 +49,7 @@ public class SaleItem {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.totalPrice = totalPrice;
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
     }
     
     public Integer getId() {
@@ -100,6 +113,22 @@ public class SaleItem {
         this.totalPrice = totalPrice;
     }
     
+    public String getSugarLevel() {
+        return sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
+    }
+    
+    public void setSugarLevel(String sugarLevel) {
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
+    }
+    
+
+    public String getDisplayName() {
+        if (getSugarLevel().equals("100")) {
+            return productName;
+        }
+        return productName + " (" + getSugarLevel() + "% sugar)";
+    }
+    
     public void incrementQuantity() {
         this.quantity++;
         this.totalPrice = this.unitPrice
@@ -118,6 +147,6 @@ public class SaleItem {
     
     @Override
     public String toString() {
-        return quantity + "x " + productName + " @ " + unitPrice + " = " + totalPrice;
+        return quantity + "× " + getDisplayName() + " @ " + unitPrice + " = " + totalPrice;
     }
 }

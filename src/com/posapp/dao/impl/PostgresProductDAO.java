@@ -181,23 +181,28 @@ public class PostgresProductDAO implements ProductDAO {
     
     @Override
     public Product save(Product product) {
-        String sql = "INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+        String sql = "INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
         
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setString(1, product.getName());
             stmt.setString(2, product.getBarcode());
-            stmt.setBigDecimal(3, product.getPrice());
-            stmt.setBigDecimal(4, product.getCost());
-            stmt.setInt(5, product.getStock());
-            stmt.setInt(6, product.getMinStock());
+            if (product.getImagePath() != null) {
+                stmt.setString(3, product.getImagePath());
+            } else {
+                stmt.setNull(3, Types.VARCHAR);
+            }
+            stmt.setBigDecimal(4, product.getPrice());
+            stmt.setBigDecimal(5, product.getCost());
+            stmt.setInt(6, product.getStock());
+            stmt.setInt(7, product.getMinStock());
             
             if (product.getCategoryId() != null) {
-                stmt.setInt(7, product.getCategoryId());
+                stmt.setInt(8, product.getCategoryId());
             } else {
-                stmt.setNull(7, Types.INTEGER);
+                stmt.setNull(8, Types.INTEGER);
             }
             
             try (ResultSet rs = stmt.executeQuery()) {
@@ -217,7 +222,7 @@ public class PostgresProductDAO implements ProductDAO {
     
     @Override
     public void update(Product product) {
-        String sql = "UPDATE products SET name=?, barcode=?, price=?, cost=?, " +
+        String sql = "UPDATE products SET name=?, barcode=?, image_path=?, price=?, cost=?, " +
                      "stock=?, min_stock=?, category_id=?, is_active=?, " +
                      "version = version + 1, updated_at = CURRENT_TIMESTAMP " +
                      "WHERE id = ? AND version = ?";
@@ -227,20 +232,25 @@ public class PostgresProductDAO implements ProductDAO {
             
             stmt.setString(1, product.getName());
             stmt.setString(2, product.getBarcode());
-            stmt.setBigDecimal(3, product.getPrice());
-            stmt.setBigDecimal(4, product.getCost());
-            stmt.setInt(5, product.getStock());
-            stmt.setInt(6, product.getMinStock());
+            if (product.getImagePath() != null) {
+                stmt.setString(3, product.getImagePath());
+            } else {
+                stmt.setNull(3, Types.VARCHAR);
+            }
+            stmt.setBigDecimal(4, product.getPrice());
+            stmt.setBigDecimal(5, product.getCost());
+            stmt.setInt(6, product.getStock());
+            stmt.setInt(7, product.getMinStock());
             
             if (product.getCategoryId() != null) {
-                stmt.setInt(7, product.getCategoryId());
+                stmt.setInt(8, product.getCategoryId());
             } else {
-                stmt.setNull(7, Types.INTEGER);
+                stmt.setNull(8, Types.INTEGER);
             }
             
-            stmt.setBoolean(8, product.isActive());
-            stmt.setInt(9, product.getId());
-            stmt.setInt(10, product.getVersion());
+            stmt.setBoolean(9, product.isActive());
+            stmt.setInt(10, product.getId());
+            stmt.setInt(11, product.getVersion());
             
             int rowsUpdated = stmt.executeUpdate();
             
@@ -340,6 +350,7 @@ public class PostgresProductDAO implements ProductDAO {
         product.setId(rs.getInt("id"));
         product.setName(rs.getString("name"));
         product.setBarcode(rs.getString("barcode"));
+        product.setImagePath(rs.getString("image_path"));
         product.setPrice(rs.getBigDecimal("price"));
         product.setCost(rs.getBigDecimal("cost"));
         product.setStock(rs.getInt("stock"));

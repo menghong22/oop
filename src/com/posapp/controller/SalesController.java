@@ -10,7 +10,6 @@ import com.posapp.util.CurrencyUtil;
 import com.posapp.util.ReceiptPrinterUtil;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptData;
 import com.posapp.util.ReceiptPrinterUtil.ReceiptLineItem;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,22 +44,32 @@ public class SalesController {
     }
     
     public void addToCart(Product product, int quantity) {
-        addToCart(product, product.getName(), quantity);
+        addToCart(product, quantity, "100");
     }
-
-    public void addToCart(Product product, String displayName, int quantity) {
+    
+    public void addToCart(Product product, String sugarLevel) {
+        addToCart(product, 1, sugarLevel);
+    }
+    
+    public void addToCart(Product product, int quantity, String sugarLevel) {
+        // Safety check: Is there enough stock?
         if (product.getStock() < quantity) {
             throw new IllegalStateException(
                 "Not enough stock for " + product.getName() + 
                 ". Available: " + product.getStock());
         }
         
+        String normalizedSugar = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel.trim() : "100";
+        
+        // Check if this product and sugar level already exists in the cart
         boolean found = false;
         for (SaleItem item : currentSale.getItems()) {
             if (item.getProductId().equals(product.getId()) &&
-                item.getProductName().equals(displayName)) {
+                item.getSugarLevel().equals(normalizedSugar)) {
                 item.setQuantity(item.getQuantity() + quantity);
                 found = true;
+                System.out.println("🛒 Updated cart: " + product.getName() + 
+                    " (" + normalizedSugar + "% sugar) ×" + item.getQuantity());
                 break;
             }
         }
@@ -71,6 +80,8 @@ public class SalesController {
                 newItem.setProductName(displayName);
             }
             currentSale.addItem(newItem);
+            System.out.println("🛒 Added to cart: " + product.getName() + 
+                " (" + normalizedSugar + "% sugar) ×" + quantity + " @ $" + product.getPrice());
         }
         
         currentSale.calculateTotals();
@@ -78,6 +89,39 @@ public class SalesController {
     
     public void addToCart(Product product) {
         addToCart(product, 1);
+    }
+    
+    public void updateItemSugarLevel(int index, String sugarLevel) {
+        if (index < 0 || index >= currentSale.getItems().size()) {
+            return;
+        }
+        SaleItem item = currentSale.getItems().get(index);
+        String normalizedSugar = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel.trim() : "100";
+        if (item.getSugarLevel().equals(normalizedSugar)) {
+            return;
+        }
+        
+        SaleItem duplicate = null;
+        for (SaleItem other : currentSale.getItems()) {
+            if (other != item &&
+                other.getProductId().equals(item.getProductId()) &&
+                other.getSugarLevel().equals(normalizedSugar)) {
+                duplicate = other;
+                break;
+            }
+        }
+        
+        if (duplicate != null) {
+            duplicate.setQuantity(duplicate.getQuantity() + item.getQuantity());
+            currentSale.removeItem(index);
+            System.out.println("🍬 Merged sugar level change into existing item: " + item.getProductName() +
+                " (" + normalizedSugar + "% sugar)");
+        } else {
+            item.setSugarLevel(normalizedSugar);
+            System.out.println("🍬 Updated sugar level: " + item.getProductName() +
+                " → " + normalizedSugar + "%");
+        }
+        currentSale.calculateTotals();
     }
     
     public void removeFromCart(int index) {
@@ -164,7 +208,8 @@ public class SalesController {
                     item.getProductName(),
                     item.getQuantity(),
                     item.getUnitPrice(),
-                    item.getTotalPrice()
+                    item.getTotalPrice(),
+                    item.getSugarLevel()
                 ));
             }
             

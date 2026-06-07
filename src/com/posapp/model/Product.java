@@ -8,6 +8,7 @@ public class Product {
     private Integer id;
     private String name;
     private String barcode;
+    private String imagePath;
     private BigDecimal price;
     private BigDecimal cost;
     private int stock;
@@ -33,12 +34,16 @@ public class Product {
         this.categoryId = categoryId;
     }
     
-    public Product(Integer id, String name, String barcode, BigDecimal price, 
+    /**
+     * Full constructor for loading from database.
+     */
+    public Product(Integer id, String name, String barcode, String imagePath, BigDecimal price, 
                    BigDecimal cost, int stock, int minStock, Integer categoryId,
                    boolean isActive, int version, Timestamp createdAt, Timestamp updatedAt) {
         this.id = id;
         this.name = name;
         this.barcode = barcode;
+        this.imagePath = imagePath;
         this.price = price;
         this.cost = cost;
         this.stock = stock;
@@ -72,6 +77,14 @@ public class Product {
     
     public void setBarcode(String barcode) {
         this.barcode = barcode;
+    }
+    
+    public String getImagePath() {
+        return imagePath;
+    }
+    
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
     
     public BigDecimal getPrice() {

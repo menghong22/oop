@@ -41,6 +41,7 @@ CREATE TABLE products (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     barcode VARCHAR(50) UNIQUE,
+    image_path VARCHAR(255),
     price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
     cost DECIMAL(10,2) CHECK (cost >= 0),
     stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
@@ -75,7 +76,8 @@ CREATE TABLE sale_items (
     product_name VARCHAR(100) NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(10,2) NOT NULL,
-    total_price DECIMAL(10,2) NOT NULL
+    total_price DECIMAL(10,2) NOT NULL,
+    sugar_level VARCHAR(10) NOT NULL DEFAULT '100'
 );
 
 -- ===== INVENTORY TRANSACTIONS TABLE =====
@@ -149,7 +151,7 @@ GROUP BY DATE(sale_time)
 ORDER BY sale_date DESC;
 
 -- ============================================
--- TEST DATA
+-- TEST DATA - Café Menu
 -- ============================================
 
 -- Users (password: admin123 and cash123)
@@ -159,20 +161,37 @@ INSERT INTO users (username, password_hash, full_name, role) VALUES
 
 -- Categories
 INSERT INTO categories (name, description) VALUES
-('Beverages', 'Drinks and beverages'),
-('Snacks', 'Light snacks and chips'),
-('Groceries', 'Daily grocery items');
+('Cold Drinks', 'Iced beverages and cold coffee'),
+('Hot Drinks', 'Warm beverages and hot coffee'),
+('Frappe', 'Blended iced drinks'),
+('Soda', 'Carbonated specialty drinks');
 
--- Products
-INSERT INTO products (name, barcode, price, cost, stock, min_stock, category_id) VALUES
-('Coffee', '1001', 2.50, 1.00, 100, 10, 1),
-('Tea', '1002', 1.80, 0.70, 80, 10, 1),
-('Water Bottle', '1003', 0.99, 0.30, 200, 20, 1),
-('Orange Juice', '1004', 3.00, 1.50, 60, 10, 1),
-('Potato Chips', '2001', 1.50, 0.60, 150, 15, 2),
-('Chocolate Bar', '2002', 2.00, 1.20, 75, 10, 2),
-('Cookies', '2003', 1.80, 0.90, 100, 10, 2),
-('Rice 1kg', '3001', 3.50, 2.00, 50, 5, 3),
-('Bread', '3002', 1.20, 0.50, 30, 5, 3),
-('Milk 1L', '3003', 2.20, 1.10, 40, 8, 3);
+-- ===== COLD DRINKS =====
+INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) VALUES
+('Palm Cream Coffee', '1001', '/icons/palm_cream_coffee.png', 2.00, 0.80, 100, 10, 1),
+('Passion Cream', '1002', '/icons/passion_cream.png', 2.00, 0.80, 100, 10, 1),
+('Ice Latte', '1003', '/icons/ice_latte.png', 1.50, 0.60, 100, 10, 1),
+('Ice Americano', '1004', '/icons/ice_americano.png', 1.50, 0.50, 100, 10, 1),
+('Ice Mocha', '1005', '/icons/ice_mocha.png', 1.50, 0.60, 100, 10, 1);
 
+-- ===== HOT DRINKS =====
+INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) VALUES
+('Hot Latte', '2001', '/icons/hot_latte.png', 1.50, 0.60, 100, 10, 2),
+('Hot Americano', '2002', '/icons/hot_americano.png', 1.50, 0.50, 100, 10, 2),
+('Hot Cappuccino', '2003', '/icons/hot_cappuccino.png', 1.50, 0.60, 100, 10, 2),
+('Hot Chocolate', '2004', '/icons/hot_chocolate.png', 1.50, 0.60, 100, 10, 2),
+('Hot Matcha Latte', '2005', '/icons/hot_matcha_latte.png', 1.50, 0.70, 100, 10, 2);
+
+-- ===== FRAPPE =====
+INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) VALUES
+('Strawberry Frappe', '3001', '/icons/strawberry_frappe.png', 2.00, 0.80, 100, 10, 3),
+('Blueberry Frappe', '3002', '/icons/blueberry_frappe.png', 2.00, 0.80, 100, 10, 3),
+('Green Tea Frappe', '3003', '/icons/green_tea_frappe.png', 2.00, 0.80, 100, 10, 3),
+('Mocha Frappe', '3004', '/icons/mocha_frappe.png', 2.00, 0.80, 100, 10, 3),
+('Chocolate Frappe', '3005', '/icons/chocolate_frappe.png', 2.00, 0.80, 100, 10, 3);
+
+-- ===== SODA =====
+INSERT INTO products (name, barcode, image_path, price, cost, stock, min_stock, category_id) VALUES
+('Strawberry Soda', '4001', '/icons/strawberry_soda.png', 2.00, 0.70, 100, 10, 4),
+('Blueberry Soda', '4002', '/icons/blueberry_soda.png', 2.00, 0.70, 100, 10, 4),
+('Bluehawaii Soda', '4003', '/icons/bluehawaii_soda.png', 2.00, 0.70, 100, 10, 4);
