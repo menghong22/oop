@@ -26,6 +26,7 @@ public class InventoryPanel extends JPanel {
     private JButton addButton;
     private JButton editButton;
     private JButton toggleButton;
+    private JButton removeButton;
     private JButton restockButton;
     private JButton manageCategoriesButton;
     private JButton refreshButton;
@@ -87,6 +88,13 @@ public class InventoryPanel extends JPanel {
         toggleButton.setForeground(Color.WHITE);
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
+        
+        removeButton = new JButton("Remove");
+        removeButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        removeButton.setBackground(CAFE_RED);
+        removeButton.setForeground(Color.WHITE);
+        removeButton.setFocusPainted(false);
+        removeButton.addActionListener(e -> removeProduct());
 
         manageCategoriesButton = new JButton("Manage Categories");
         manageCategoriesButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -109,6 +117,7 @@ public class InventoryPanel extends JPanel {
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(toggleButton);
+        buttonPanel.add(removeButton);
         buttonPanel.add(manageCategoriesButton);
         buttonPanel.add(restockButton);
         buttonPanel.add(refreshButton);
@@ -382,6 +391,37 @@ public class InventoryPanel extends JPanel {
                 showError("Please enter a valid number!");
             } catch (Exception e) {
                 showError("Restock failed: " + e.getMessage());
+            }
+        }
+    }
+
+    //Remove Product
+    private void removeProduct() {
+        int selectedRow = productTable.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this,
+                "Please select a product to remove!",
+                "No Selection",
+                JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        Product product = tableModel.getProductAt(selectedRow);
+        
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Are you sure you want to permanently remove \"" + product.getName() + "\"?\n" +
+            "This action cannot be undone!",
+            "Confirm Remove",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE);
+        
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                context.getInventoryController().deleteProduct(product.getId());
+                refreshProductList();
+                setStatus("Product removed: " + product.getName());
+            } catch (Exception e) {
+                showError("Failed to remove product: " + e.getMessage());
             }
         }
     }

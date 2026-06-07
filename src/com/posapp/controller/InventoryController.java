@@ -2,8 +2,8 @@ package com.posapp.controller;
 
 import com.posapp.dao.ProductDAO;
 import com.posapp.model.Product;
-
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.List;
 
 public class InventoryController {
@@ -102,7 +102,15 @@ public class InventoryController {
         productDAO.update(product);
     }
     
-    public void removeProduct(Integer productId) {
+    public void deleteProduct(Integer productId) throws SQLException {
+        Product product = getProductById(productId);
+        if (product == null) {
+            throw new IllegalArgumentException("Product not found!");
+        }
+        productDAO.delete(productId);
+    }
+    
+    public void removeProduct(Integer productId) throws SQLException {
         Product product = getProductById(productId);
         if (product == null) {
             throw new IllegalArgumentException("Product not found!");
@@ -110,7 +118,7 @@ public class InventoryController {
         productDAO.deactivate(productId);
     }
     
-    public void restoreProduct(Integer productId) {
+    public void restoreProduct(Integer productId) throws SQLException {
         Product product = getProductById(productId);
         if (product == null) {
             throw new IllegalArgumentException("Product not found!");
