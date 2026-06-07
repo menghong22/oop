@@ -92,7 +92,7 @@ public class AddProductDialog extends JDialog {
         imagePanel.setBackground(Color.WHITE);
         imagePathField = new JTextField();
         imagePathField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        imagePathField.setEditable(false);
+        imagePathField.setEditable(true);
         JButton browseButton = new JButton("Browse...");
         browseButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         browseButton.addActionListener(e -> chooseImage());

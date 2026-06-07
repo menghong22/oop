@@ -1,7 +1,7 @@
 package com.posapp.view.components;
 
-import javax.swing.*;
 import java.awt.*;
+import javax.swing.*;
 
 public class NumberPad extends JPanel {
     
@@ -36,15 +36,19 @@ public class NumberPad extends JPanel {
             button.setFont(new Font("Segoe UI", Font.BOLD, 18));
             button.setFocusPainted(false);
             
-            if (text.equals("C")) {
-                button.setBackground(Color.RED);
-                button.setForeground(Color.WHITE);
-            } else if (text.equals("<")) {
-                button.setBackground(Color.ORANGE);
-                button.setForeground(Color.WHITE);
-            } else {
-                button.setBackground(CAFE_BROWN);
-                button.setForeground(Color.WHITE);
+            switch (text) {
+                case "C" -> {
+                    button.setBackground(Color.RED);
+                    button.setForeground(Color.WHITE);
+                }
+                case "<" -> {
+                    button.setBackground(Color.ORANGE);
+                    button.setForeground(Color.WHITE);
+                }
+                default -> {
+                    button.setBackground(CAFE_BROWN);
+                    button.setForeground(Color.WHITE);
+                }
             }
             
             button.addActionListener(e -> handleButtonPress(text, display));
@@ -56,20 +60,20 @@ public class NumberPad extends JPanel {
     
     private void handleButtonPress(String text, JTextField display) {
         switch (text) {
-            case "C":
+            case "C" -> {
                 currentInput.setLength(0);
                 display.setText("0");
-                break;
-            case "<":
+            }
+            case "<" -> {
                 if (currentInput.length() > 0) {
                     currentInput.setLength(currentInput.length() - 1);
                 }
                 display.setText(currentInput.length() > 0 ? currentInput.toString() : "0");
-                break;
-            default:
+            }
+            default -> {
                 currentInput.append(text);
                 display.setText(currentInput.toString());
-                break;
+            }
         }
         
         if (targetField != null) {

@@ -45,29 +45,24 @@ public class CartTableModel extends AbstractTableModel {
         
         SaleItem item = sale.getItems().get(rowIndex);
         
-        switch (columnIndex) {
-            case 0:
-                return item.getDisplayName();
-            case 1:
-                return item.getQuantity();
-            case 2:
-                return CurrencyUtil.format(item.getUnitPrice());
-            case 3:
-                return CurrencyUtil.format(item.getTotalPrice());
-            default:
-                return "";
-        }
+        return switch (columnIndex) {
+            case 0 -> item.getDisplayName();
+            case 1 -> item.getQuantity();
+            case 2 -> CurrencyUtil.format(item.getUnitPrice());
+            case 3 -> CurrencyUtil.format(item.getTotalPrice());
+            default -> "";
+        };
     }
     
     @Override
     public Class<?> getColumnClass(int columnIndex) {
-        switch (columnIndex) {
-            case 0: return String.class;
-            case 1: return Integer.class;
-            case 2: return String.class;
-            case 3: return String.class;
-            default: return Object.class;
-        }
+        return switch (columnIndex) {
+            case 0 -> String.class;
+            case 1 -> Integer.class;
+            case 2 -> String.class;
+            case 3 -> String.class;
+            default -> Object.class;
+        };
     }
     
     @Override

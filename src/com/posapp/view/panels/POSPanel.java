@@ -68,10 +68,10 @@ public class POSPanel extends JPanel {
         setBorder(new EmptyBorder(10, 10, 10, 10));
         setBackground(Color.WHITE);
         
-        JPanel leftPanel = createLeftPanel();
-        JPanel middlePanel = createMiddlePanel();
+        JPanel leftPanel = createMenuPane();
+        JPanel middlePanel = createCartPanel();
         JPanel detailPanel = createMenuDetailPanel();
-        JPanel rightPanel = createRightPanel();
+        JPanel rightPanel = createPaymentPanel();
         
         // Create 4-column layout: 30% | 25% | 30% | 15%
         // Start from right: Detail (30%) | Payment (15%)
@@ -98,7 +98,7 @@ public class POSPanel extends JPanel {
     }
     
     // Creates the MENU PANEL
-    private JPanel createLeftPanel() {
+    private JPanel createMenuPane() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
@@ -185,8 +185,8 @@ public class POSPanel extends JPanel {
         return panel;
     }
 
-    
-    private JPanel createMiddlePanel() {
+    // Creates the CART PANEL
+    private JPanel createCartPanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
@@ -250,7 +250,8 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
-    private JPanel createRightPanel() {
+    //PAYMENT PANEL
+    private JPanel createPaymentPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBackground(Color.WHITE);
         panel.setBorder(BorderFactory.createTitledBorder(
@@ -363,9 +364,7 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
-    /**
-     * Creates the MENU DETAIL PANEL: Shows details about selected products.
-     */
+    // Creates the MENU DETAIL PANEL
     private JPanel createMenuDetailPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBackground(Color.WHITE);

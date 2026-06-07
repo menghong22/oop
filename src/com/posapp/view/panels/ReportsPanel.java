@@ -31,6 +31,7 @@ public class ReportsPanel extends JPanel {
     private static final Color CAFE_BLUE = new Color(33, 150, 243);
     private static final Color CAFE_ORANGE = new Color(255, 152, 0);
     
+    // Constructor
     public ReportsPanel(AppContext context) {
         this.context = context;
         
@@ -49,6 +50,7 @@ public class ReportsPanel extends JPanel {
         refreshReports();
     }
     
+    // UI Creation Methods
     private JPanel createHeader() {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
@@ -66,6 +68,7 @@ public class ReportsPanel extends JPanel {
         return header;
     }
     
+    // Top summary cards
     private JPanel createTopSection() {
         JPanel panel = new JPanel(new GridLayout(1, 4, 10, 10));
         panel.setBackground(Color.WHITE);
@@ -79,6 +82,7 @@ public class ReportsPanel extends JPanel {
         return panel;
     }
     
+    // Summary card method
     private JLabel createSummaryCard(JPanel parent, String title, String value, Color color) {
         JPanel card = new JPanel(new GridLayout(2, 1));
         card.setBackground(color);
@@ -99,6 +103,7 @@ public class ReportsPanel extends JPanel {
         return valueLabel;
     }
     
+    // Bottom tables
     private JPanel createBottomSection() {
         JPanel panel = new JPanel(new GridLayout(1, 2, 10, 10));
         panel.setBackground(Color.WHITE);
@@ -109,6 +114,7 @@ public class ReportsPanel extends JPanel {
         return panel;
     }
     
+    // Recent sales table
     private JPanel createRecentSalesPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
@@ -135,6 +141,7 @@ public class ReportsPanel extends JPanel {
         return panel;
     }
     
+    // Popular products table
     private JPanel createPopularProductsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
@@ -190,6 +197,7 @@ public class ReportsPanel extends JPanel {
         );
     }
     
+    // Load recent sales data
     private void loadRecentSales() {
         SwingWorkerUtil.execute(
             () -> context.getReportController().getRecentSales(20),
@@ -210,6 +218,7 @@ public class ReportsPanel extends JPanel {
         );
     }
     
+    // Load popular products data
     private void loadPopularProducts() {
         SwingWorkerUtil.execute(
             () -> context.getReportController().getPopularProducts(10),

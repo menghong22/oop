@@ -27,6 +27,7 @@ public class MainFrame extends JFrame {
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_CREAM = new Color(255, 248, 231);
     
+    // Constructor
     public MainFrame(AppContext context) {
         this.context = context;
         setTitle("Cafe POS System - " + context.getCurrentUserName());
@@ -48,6 +49,7 @@ public class MainFrame extends JFrame {
         });
     }
     
+    // UI Initialization
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout());
         setJMenuBar(createMenuBar());
@@ -82,6 +84,7 @@ public class MainFrame extends JFrame {
         setContentPane(mainPanel);
     }
     
+    // Menu bar creation
     private JMenuBar createMenuBar() {
         JMenuBar menuBar = new JMenuBar();
         
@@ -131,6 +134,7 @@ public class MainFrame extends JFrame {
         return menuBar;
     }
     
+    // Status bar creation
     private JPanel createStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
         statusBar.setBorder(BorderFactory.createEmptyBorder(5, 15, 5, 15));
@@ -210,6 +214,7 @@ public class MainFrame extends JFrame {
         return statusBar;
     }
     
+    // Logout handling
     private void handleLogout() {
         int confirm = JOptionPane.showConfirmDialog(
             this,
@@ -240,6 +245,7 @@ public class MainFrame extends JFrame {
         }
     }
     
+    // About dialog
     private void showAboutDialog() {
         JOptionPane.showMessageDialog(
             this,
@@ -259,6 +265,7 @@ public class MainFrame extends JFrame {
         );
     }
     
+    // Utility method to load icons
     private ImageIcon loadIcon(String resourcePath) {
         try {
             java.net.URL url = getClass().getResource(resourcePath);
