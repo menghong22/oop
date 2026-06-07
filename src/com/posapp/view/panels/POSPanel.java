@@ -149,6 +149,8 @@ public class POSPanel extends JPanel {
         productList.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         productList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         productList.setBackground(CAFE_CREAM);
+        productList.setCellRenderer(new ProductListCellRenderer1());
+        productList.setFixedCellHeight(65);
         
         // Double-click to add to cart
         productList.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -784,6 +786,8 @@ public class POSPanel extends JPanel {
         @Override
         public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                       boolean isSelected, boolean cellHasFocus) {
+            Product product = (Product) value;
+            
             JPanel panel = new JPanel(new BorderLayout(10, 0));
             panel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
             
@@ -795,24 +799,45 @@ public class POSPanel extends JPanel {
                 panel.setForeground(list.getForeground());
             }
             
-            // Parse the display string to extract name and price
-            String displayStr = value.toString();
-            String[] parts = displayStr.split("  -  ");
-            String name = parts.length > 0 ? parts[0] : displayStr;
-            String price = parts.length > 1 ? parts[1] : "";
+            // ===== LEFT SIDE: PRODUCT IMAGE =====
+            JLabel imageLabel = new JLabel();
+            imageLabel.setPreferredSize(new Dimension(50, 50));
+            imageLabel.setHorizontalAlignment(JLabel.CENTER);
+            imageLabel.setVerticalAlignment(JLabel.CENTER);
             
-            // Left-aligned product name
-            JLabel nameLabel = new JLabel(name);
-            nameLabel.setFont(PLAIN14);
+            if (product.getImagePath() != null && !product.getImagePath().isEmpty()) {
+                try {
+                    ImageIcon imageIcon = new ImageIcon(product.getImagePath());
+                    Image scaledImage = imageIcon.getImage().getScaledInstance(
+                        45, 45, Image.SCALE_SMOOTH);
+                    imageLabel.setIcon(new ImageIcon(scaledImage));
+                } catch (Exception e) {
+                    imageLabel.setText("📦");
+                    imageLabel.setFont(new Font("Segoe UI", Font.PLAIN, 24));
+                }
+            } else {
+                imageLabel.setText("📦");
+                imageLabel.setFont(new Font("Segoe UI", Font.PLAIN, 24));
+            }
+            
+            panel.add(imageLabel, BorderLayout.WEST);
+            
+            // ===== CENTER: PRODUCT NAME AND PRICE =====
+            JPanel centerPanel = new JPanel(new BorderLayout());
+            centerPanel.setOpaque(false);
+            
+            JLabel nameLabel = new JLabel(product.getName());
+            nameLabel.setFont(BOLD14);
             nameLabel.setForeground(panel.getForeground());
             
-            // Right-aligned price
-            JLabel priceLabel = new JLabel(price);
-            priceLabel.setFont(BOLD12);
+            JLabel priceLabel = new JLabel(CurrencyUtil.format(product.getPrice()));
+            priceLabel.setFont(PLAIN12);
             priceLabel.setForeground(panel.getForeground());
             
-            panel.add(nameLabel, BorderLayout.WEST);
-            panel.add(priceLabel, BorderLayout.EAST);
+            centerPanel.add(nameLabel, BorderLayout.NORTH);
+            centerPanel.add(priceLabel, BorderLayout.SOUTH);
+            
+            panel.add(centerPanel, BorderLayout.CENTER);
             
             return panel;
         }
