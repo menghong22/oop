@@ -3,6 +3,7 @@ package com.posapp.view.panels;
 import com.posapp.AppContext;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
+import com.posapp.model.SaleItem;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
@@ -208,9 +209,10 @@ public class POSPanel extends JPanel {
         cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         
         cartTable.getColumnModel().getColumn(0).setPreferredWidth(200);
-        cartTable.getColumnModel().getColumn(1).setPreferredWidth(50);
-        cartTable.getColumnModel().getColumn(2).setPreferredWidth(80);
+        cartTable.getColumnModel().getColumn(1).setPreferredWidth(40);
+        cartTable.getColumnModel().getColumn(2).setPreferredWidth(50);
         cartTable.getColumnModel().getColumn(3).setPreferredWidth(80);
+        cartTable.getColumnModel().getColumn(4).setPreferredWidth(80);
         
         JScrollPane scrollPane = new JScrollPane(cartTable);
         panel.add(scrollPane, BorderLayout.CENTER);
@@ -564,9 +566,18 @@ public class POSPanel extends JPanel {
         
         Product selectedProduct = productList.getSelectedValue();
         String sugarLevel = (String) sugarComboBox.getSelectedItem();
+        String size = (String) sizeComboBox.getSelectedItem();
         
         try {
             context.getSalesController().addToCart(selectedProduct, sugarLevel);
+            
+            // Set the size for the last added item
+            Sale currentSale = context.getSalesController().getCurrentSale();
+            if (!currentSale.isEmpty()) {
+                SaleItem lastItem = currentSale.getItems().get(currentSale.getItems().size() - 1);
+                lastItem.setSize(size);
+            }
+            
             refreshCartDisplay();
         } catch (IllegalStateException e) {
             JOptionPane.showMessageDialog(this,
