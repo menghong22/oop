@@ -83,7 +83,7 @@ public class InventoryPanel extends JPanel {
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
         
-        JButton manageCategoriesButton = new JButton("🗂️ Manage Categories");
+        JButton manageCategoriesButton = new JButton("Manage Categories");
         manageCategoriesButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         manageCategoriesButton.setBackground(CAFE_BROWN);
         manageCategoriesButton.setForeground(Color.WHITE);

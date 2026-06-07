@@ -184,75 +184,6 @@ public class POSPanel extends JPanel {
         return panel;
     }
     
-    private class ProductListCellRenderer extends JPanel implements ListCellRenderer<Product> {
-        private final JLabel iconLabel = new JLabel();
-        private final JLabel textLabel = new JLabel();
-
-        ProductListCellRenderer() {
-            setLayout(new BorderLayout(8, 8));
-            setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-            textLabel.setVerticalAlignment(SwingConstants.CENTER);
-            textLabel.setOpaque(false);
-            add(iconLabel, BorderLayout.WEST);
-            add(textLabel, BorderLayout.CENTER);
-        }
-
-        @Override
-        public Component getListCellRendererComponent(
-                JList<? extends Product> list,
-                Product product,
-                int index,
-                boolean isSelected,
-                boolean cellHasFocus) {
-
-            if (product != null) {
-                String text = String.format("<html><b>%s</b><br>%s</html>",
-                        product.getName(),
-                        CurrencyUtil.format(product.getPrice()));
-                textLabel.setText(text);
-                ImageIcon icon = loadProductIcon(product);
-                if (icon != null) {
-                    iconLabel.setIcon(icon);
-                    iconLabel.setText("");
-                } else {
-                    iconLabel.setIcon(null);
-                    iconLabel.setText("🖼");
-                }
-            } else {
-                textLabel.setText("");
-                iconLabel.setIcon(null);
-                iconLabel.setText("");
-            }
-
-            if (isSelected) {
-                setBackground(CAFE_BROWN);
-                textLabel.setForeground(Color.WHITE);
-                iconLabel.setForeground(Color.WHITE);
-            } else {
-                setBackground(Color.WHITE);
-                textLabel.setForeground(Color.BLACK);
-                iconLabel.setForeground(Color.DARK_GRAY);
-            }
-            setOpaque(true);
-            return this;
-        }
-
-        private ImageIcon loadProductIcon(Product product) {
-            String imagePath = product.getImagePath();
-            if (imagePath == null || imagePath.trim().isEmpty()) {
-                return null;
-            }
-            java.io.File imageFile = new java.io.File(imagePath);
-            if (!imageFile.exists()) {
-                return null;
-            }
-            ImageIcon icon = new ImageIcon(imagePath);
-            Image scaled = icon.getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH);
-            return new ImageIcon(scaled);
-        }
-    }
-    
-
     private void addCategoryButton(JPanel panel, String text, Color color, int categoryId) {
         JButton button = new JButton(text);
         button.setFont(PLAIN12);
@@ -502,6 +433,12 @@ public class POSPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.gridx = 0;
         gbc.gridy = 0;
+                // ===== PRODUCT IMAGE =====
+
+        
+        gbc.gridwidth = 2;
+        gbc.gridy = 0;
+
         
         // ===== PRODUCT NAME =====
         gbc.gridwidth = 2;
@@ -510,19 +447,19 @@ public class POSPanel extends JPanel {
         productNameLabel.setHorizontalAlignment(JLabel.CENTER);
         productNameLabel.setForeground(CAFE_BROWN);
         
-        gbc.gridy = 0;
+        gbc.gridy = 1;
         contentPanel.add(productNameLabel, gbc);
         
         // ===== SEPARATOR =====
         JSeparator separator1 = new JSeparator();
-        gbc.gridy = 1;
+        gbc.gridy = 2;
         contentPanel.add(separator1, gbc);
         
         // ===== SUGAR OPTION =====
         gbc.gridwidth = 1;
         JLabel sugarLabel = new JLabel("Sugar Level:");
         sugarLabel.setFont(BOLD12);
-        gbc.gridy = 2;
+        gbc.gridy = 3;
         gbc.gridx = 0;
         contentPanel.add(sugarLabel, gbc);
         
@@ -535,7 +472,7 @@ public class POSPanel extends JPanel {
         // ===== ICE OPTION =====
         JLabel iceLabel = new JLabel("Ice Level:");
         iceLabel.setFont(BOLD12);
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         gbc.gridx = 0;
         contentPanel.add(iceLabel, gbc);
         
@@ -548,7 +485,7 @@ public class POSPanel extends JPanel {
         // ===== SIZE OPTION =====
         JLabel sizeLabel = new JLabel("Size:");
         sizeLabel.setFont(BOLD12);
-        gbc.gridy = 4;
+        gbc.gridy = 5;
         gbc.gridx = 0;
         contentPanel.add(sizeLabel, gbc);
         
@@ -560,7 +497,7 @@ public class POSPanel extends JPanel {
         
         // ===== SEPARATOR =====
         JSeparator separator2 = new JSeparator();
-        gbc.gridy = 5;
+        gbc.gridy = 6;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(separator2, gbc);
@@ -574,7 +511,7 @@ public class POSPanel extends JPanel {
         addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart(true));
         addWithOptionsBtn.setPreferredSize(new Dimension(150, 35));
         
-        gbc.gridy = 6;
+        gbc.gridy = 7;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         contentPanel.add(addWithOptionsBtn, gbc);

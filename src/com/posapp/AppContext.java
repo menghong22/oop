@@ -72,12 +72,12 @@ public class AppContext {
         this.categoryDAO = new PostgresCategoryDAO(dataSource);
         this.saleDAO = new PostgresSaleDAO(dataSource);
         
-        System.out.println("🔐 Initializing authentication...");
+        System.out.println("Initializing authentication...");
         this.authController = new AuthController(userDAO);
         this.categoryController = new CategoryController(categoryDAO);
         ensureDefaultUsers();
         ensureDefaultCategories();
-        System.out.println("✅ Authentication ready");
+        System.out.println("Authentication ready");
         
         this.salesController = new SalesController(productDAO, saleDAO, authController);
         this.inventoryController = new InventoryController(productDAO);
