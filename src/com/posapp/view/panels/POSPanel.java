@@ -1,6 +1,7 @@
 package com.posapp.view.panels;
 
 import com.posapp.AppContext;
+import com.posapp.model.Category;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
 import com.posapp.util.CurrencyUtil;
@@ -21,10 +22,13 @@ public class POSPanel extends JPanel {
     private final AppContext context;
     
     private JTextField searchField;
-    private JPanel categoryButtonPanel;
+    private JButton filterButton;
     private JList<Product> productList;
     private DefaultListModel<Product> productListModel;
     private java.util.List<Product> currentProducts;
+    private java.util.List<Category> categories;
+    private Integer selectedCategoryId;
+    private String selectedCategoryName;
     
     private JTable cartTable;
     private CartTableModel cartTableModel;
@@ -63,6 +67,9 @@ public class POSPanel extends JPanel {
     public POSPanel(AppContext context) {
         this.context = context;
         this.currentProducts = new java.util.ArrayList<>();
+        this.categories = new java.util.ArrayList<>();
+        this.selectedCategoryId = null;
+        this.selectedCategoryName = "All Categories";
         
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -113,35 +120,37 @@ public class POSPanel extends JPanel {
         JPanel searchPanel = new JPanel(new BorderLayout(5, 0));
         searchPanel.setBackground(Color.WHITE);
         
+        filterButton = new JButton("\u2315");
+        filterButton.setFont(PLAIN14);
+        filterButton.setBackground(Color.WHITE);
+        filterButton.setForeground(CAFE_BROWN);
+        filterButton.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, CAFE_BROWN));
+        filterButton.setPreferredSize(new Dimension(40, 35));
+        filterButton.setFocusPainted(false);
+        filterButton.setToolTipText("Filter by category");
+        filterButton.addActionListener(e -> showCategoryPopup(filterButton));
+        
         searchField = new JTextField();
         searchField.setFont(PLAIN14);
         searchField.setPreferredSize(new Dimension(200, 35));
         searchField.putClientProperty("JTextField.placeholderText", "Search drinks...");
+        searchField.setToolTipText("Search drinks in: " + selectedCategoryName);
+        searchField.addActionListener(e -> applySearchFilter());
         
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                String keyword = searchField.getText().trim();
-                if (keyword.isEmpty()) {
-                    loadAllProducts();
-                } else {
-                    searchProducts(keyword);
-                }
+                applySearchFilter();
             }
         });
         
+        searchPanel.add(filterButton, BorderLayout.WEST);
         searchPanel.add(searchField, BorderLayout.CENTER);
         
-        // ===== CATEGORY BUTTONS =====
-        categoryButtonPanel = new JPanel(new GridLayout(2, 2, 5, 5));
-        categoryButtonPanel.setBackground(Color.WHITE);
-        
-        JPanel searchAndCategories = new JPanel(new BorderLayout(5, 5));
-        searchAndCategories.setBackground(Color.WHITE);
-        searchAndCategories.add(searchPanel, BorderLayout.NORTH);
-        searchAndCategories.add(categoryButtonPanel, BorderLayout.CENTER);
-        
-        panel.add(searchAndCategories, BorderLayout.NORTH);
+        JPanel searchContainer = new JPanel(new BorderLayout(5, 5));
+        searchContainer.setBackground(Color.WHITE);
+        searchContainer.add(searchPanel, BorderLayout.NORTH);
+        panel.add(searchContainer, BorderLayout.NORTH);
         
         productListModel = new DefaultListModel<>();
         productList = new JList<>(productListModel);
@@ -463,7 +472,7 @@ public class POSPanel extends JPanel {
         addWithOptionsBtn.setBackground(CAFE_GREEN);
         addWithOptionsBtn.setForeground(Color.WHITE);
         addWithOptionsBtn.setFocusPainted(false);
-        addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart(true));
+        addWithOptionsBtn.addActionListener(e -> addSelectedProductToCart());
         addWithOptionsBtn.setPreferredSize(new Dimension(150, 35));
         
         gbc.gridy = 7;
@@ -506,9 +515,91 @@ public class POSPanel extends JPanel {
     }
     
     private void refreshProductList() {
+        loadCategories();
         loadAllProducts();
     }
     
+    private void applySearchFilter() {
+        String keyword = searchField.getText().trim();
+        searchField.setToolTipText("Search drinks in: " + selectedCategoryName);
+        if (selectedCategoryId == null) {
+            if (keyword.isEmpty()) {
+                loadAllProducts();
+            } else {
+                searchProducts(keyword);
+            }
+            return;
+        }
+
+        if (keyword.isEmpty()) {
+            loadProductsByCategory(selectedCategoryId);
+            return;
+        }
+
+        SwingWorkerUtil.execute(
+            () -> {
+                java.util.List<Product> filtered = new java.util.ArrayList<>();
+                String normalized = keyword.toLowerCase();
+                for (Product product : context.getInventoryController().getProductsByCategory(selectedCategoryId)) {
+                    if (product.getName() != null && product.getName().toLowerCase().contains(normalized)) {
+                        filtered.add(product);
+                    }
+                }
+                return filtered;
+            },
+            products -> {
+                currentProducts = products;
+                updateProductListModel(products);
+            },
+            error -> showError("Search failed: " + error.getMessage())
+        );
+    }
+
+    private void loadCategories() {
+        loadCategories(null);
+    }
+
+    private void loadCategories(Runnable callback) {
+        SwingWorkerUtil.execute(
+            () -> context.getCategoryController().getAllCategories(),
+            categoryList -> {
+                this.categories = categoryList;
+                if (callback != null) {
+                    callback.run();
+                }
+            },
+            error -> showError("Failed to load categories: " + error.getMessage())
+        );
+    }
+
+    private void setSelectedCategory(Integer categoryId, String categoryName) {
+        selectedCategoryId = categoryId;
+        selectedCategoryName = categoryName != null ? categoryName : "All Categories";
+        filterButton.setToolTipText("Filter by category: " + selectedCategoryName);
+        filterButton.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1,
+            selectedCategoryId == null ? CAFE_BROWN : CAFE_GREEN));
+        applySearchFilter();
+    }
+
+    private void showCategoryPopup(Component invoker) {
+        loadCategories(() -> {
+            JPopupMenu popup = new JPopupMenu();
+            JMenuItem allItem = new JMenuItem("All Categories");
+            allItem.addActionListener(e -> setSelectedCategory(null, "All Categories"));
+            popup.add(allItem);
+
+            if (categories != null) {
+                for (Category category : categories) {
+                    JMenuItem item = new JMenuItem(category.getName());
+                    item.addActionListener(e -> setSelectedCategory(category.getId(), category.getName()));
+                    popup.add(item);
+                }
+            }
+
+            popup.show(invoker, 0, invoker.getHeight());
+        });
+    }
+
     private void loadAllProducts() {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getActiveProducts(),
@@ -548,12 +639,8 @@ public class POSPanel extends JPanel {
             productListModel.addElement(product);
         }
     }
-    
-    private void addSelectedProductToCart() {
-        addSelectedProductToCart(false);
-    }
 
-    private void addSelectedProductToCart(boolean useSizeOption) {
+    private void addSelectedProductToCart() {
         int selectedIndex = productList.getSelectedIndex();
         if (selectedIndex < 0) {
             JOptionPane.showMessageDialog(this,
