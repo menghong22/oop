@@ -252,74 +252,7 @@ public class POSPanel extends JPanel {
         }
     }
     
-    private class ProductListCellRenderer extends JPanel implements ListCellRenderer<Product> {
-        private final JLabel iconLabel = new JLabel();
-        private final JLabel textLabel = new JLabel();
 
-        ProductListCellRenderer() {
-            setLayout(new BorderLayout(8, 8));
-            setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-            textLabel.setVerticalAlignment(SwingConstants.CENTER);
-            textLabel.setOpaque(false);
-            add(iconLabel, BorderLayout.WEST);
-            add(textLabel, BorderLayout.CENTER);
-        }
-
-        @Override
-        public Component getListCellRendererComponent(
-                JList<? extends Product> list,
-                Product product,
-                int index,
-                boolean isSelected,
-                boolean cellHasFocus) {
-
-            if (product != null) {
-                String text = String.format("<html><b>%s</b><br>%s</html>",
-                        product.getName(),
-                        CurrencyUtil.format(product.getPrice()));
-                textLabel.setText(text);
-                ImageIcon icon = loadProductIcon(product);
-                if (icon != null) {
-                    iconLabel.setIcon(icon);
-                    iconLabel.setText("");
-                } else {
-                    iconLabel.setIcon(null);
-                    iconLabel.setText("🖼");
-                }
-            } else {
-                textLabel.setText("");
-                iconLabel.setIcon(null);
-                iconLabel.setText("");
-            }
-
-            if (isSelected) {
-                setBackground(CAFE_BROWN);
-                textLabel.setForeground(Color.WHITE);
-                iconLabel.setForeground(Color.WHITE);
-            } else {
-                setBackground(Color.WHITE);
-                textLabel.setForeground(Color.BLACK);
-                iconLabel.setForeground(Color.DARK_GRAY);
-            }
-            setOpaque(true);
-            return this;
-        }
-
-        private ImageIcon loadProductIcon(Product product) {
-            String imagePath = product.getImagePath();
-            if (imagePath == null || imagePath.trim().isEmpty()) {
-                return null;
-            }
-            java.io.File imageFile = new java.io.File(imagePath);
-            if (!imageFile.exists()) {
-                return null;
-            }
-            ImageIcon icon = new ImageIcon(imagePath);
-            Image scaled = icon.getImage().getScaledInstance(48, 48, Image.SCALE_SMOOTH);
-            return new ImageIcon(scaled);
-        }
-    }
-    
     private void addCategoryButton(JPanel panel, String text, Color color, int categoryId) {
         JButton button = new JButton(text);
         button.setFont(PLAIN12);
@@ -424,7 +357,6 @@ public class POSPanel extends JPanel {
         controlPanel.add(increaseBtn);
         controlPanel.add(decreaseBtn);
         controlPanel.add(removeBtn);
-        controlPanel.add(editSugarBtn);
         controlPanel.add(clearCartBtn);
         
         panel.add(controlPanel, BorderLayout.SOUTH);
@@ -740,10 +672,7 @@ public class POSPanel extends JPanel {
         }
         
         Product selectedProduct = productList.getSelectedValue();
-        String sugarLevel = promptSugarLevel();
-        if (sugarLevel == null) {
-            return; // User cancelled sugar selection
-        }
+        String sugarLevel = (String) sugarComboBox.getSelectedItem();
         
         try {
             context.getSalesController().addToCart(selectedProduct, sugarLevel);
@@ -794,99 +723,6 @@ public class POSPanel extends JPanel {
         context.getSalesController().removeFromCart(selectedRow);
         refreshCartDisplay();
     }
-    
-    private void editSelectedItemSugar() {
-        int selectedRow = cartTable.getSelectedRow();
-        if (selectedRow < 0) {
-            JOptionPane.showMessageDialog(this,
-                "Please select an item in the cart first!",
-                "No Selection",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        Sale currentSale = context.getSalesController().getCurrentSale();
-        if (currentSale == null || selectedRow >= currentSale.getItems().size()) {
-            return;
-        }
-        
-        String currentSugar = currentSale.getItems().get(selectedRow).getSugarLevel();
-        String sugarLevel = promptSugarLevel(currentSugar);
-        if (sugarLevel == null) {
-            return;
-        }
-        
-        context.getSalesController().updateItemSugarLevel(selectedRow, sugarLevel);
-        refreshCartDisplay();
-    }
-    
-    private String promptSugarLevel() {
-        return promptSugarLevel("100");
-    }
-    
-    private String promptSugarLevel(String currentSugar) {
-        String[] options = {"0", "25", "50", "75", "100"};
-        String sugarLevel = (String) JOptionPane.showInputDialog(
-            this,
-            "Select sugar level for this drink:",
-            "Sugar Level",
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options,
-            currentSugar != null ? currentSugar : "100"
-        );
-        if (sugarLevel == null) {
-            return null;
-        }
-        return sugarLevel;
-    }
-    
-    private void editSelectedItemSugar() {
-        int selectedRow = cartTable.getSelectedRow();
-        if (selectedRow < 0) {
-            JOptionPane.showMessageDialog(this,
-                "Please select an item in the cart first!",
-                "No Selection",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        Sale currentSale = context.getSalesController().getCurrentSale();
-        if (currentSale == null || selectedRow >= currentSale.getItems().size()) {
-            return;
-        }
-        
-        String currentSugar = currentSale.getItems().get(selectedRow).getSugarLevel();
-        String sugarLevel = promptSugarLevel(currentSugar);
-        if (sugarLevel == null) {
-            return;
-        }
-        
-        context.getSalesController().updateItemSugarLevel(selectedRow, sugarLevel);
-        refreshCartDisplay();
-    }
-    
-    private String promptSugarLevel() {
-        return promptSugarLevel("100");
-    }
-    
-    private String promptSugarLevel(String currentSugar) {
-        String[] options = {"0", "25", "50", "75", "100"};
-        String sugarLevel = (String) JOptionPane.showInputDialog(
-            this,
-            "Select sugar level for this drink:",
-            "Sugar Level",
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options,
-            currentSugar != null ? currentSugar : "100"
-        );
-        if (sugarLevel == null) {
-            return null;
-        }
-        return sugarLevel;
-    }
-    
     private void clearCart() {
         if (context.getSalesController().isCartEmpty()) {
             return;
@@ -1007,7 +843,7 @@ public class POSPanel extends JPanel {
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
-    private class ProductListCellRenderer extends DefaultListCellRenderer {
+    private class ProductListCellRenderer1 extends DefaultListCellRenderer {
         @Override
         public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                                                       boolean isSelected, boolean cellHasFocus) {
