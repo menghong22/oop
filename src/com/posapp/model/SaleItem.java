@@ -21,10 +21,6 @@ public class SaleItem {
     public SaleItem(Product product, int quantity) {
         this(product, quantity, "100");
     }
-    
-    public SaleItem(Product product, int quantity) {
-        this(product, quantity, "100");
-    }
 
     public SaleItem(Product product, int quantity, String sugarLevel) {
         this();

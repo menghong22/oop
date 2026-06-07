@@ -76,9 +76,6 @@ public class SalesController {
         
         if (!found) {
             SaleItem newItem = new SaleItem(product, quantity);
-            if (!displayName.equals(product.getName())) {
-                newItem.setProductName(displayName);
-            }
             currentSale.addItem(newItem);
             System.out.println("🛒 Added to cart: " + product.getName() + 
                 " (" + normalizedSugar + "% sugar) ×" + quantity + " @ $" + product.getPrice());
