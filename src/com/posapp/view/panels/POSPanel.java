@@ -3,7 +3,6 @@ package com.posapp.view.panels;
 import com.posapp.AppContext;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
-import com.posapp.model.SaleItem;
 import com.posapp.util.CurrencyUtil;
 import com.posapp.util.SwingWorkerUtil;
 import com.posapp.view.components.CartTableModel;
@@ -567,17 +566,11 @@ public class POSPanel extends JPanel {
         Product selectedProduct = productList.getSelectedValue();
         String sugarLevel = (String) sugarComboBox.getSelectedItem();
         String size = (String) sizeComboBox.getSelectedItem();
+        String iceLevel = (String) iceComboBox.getSelectedItem();
         
         try {
-            context.getSalesController().addToCart(selectedProduct, sugarLevel);
-            
-            // Set the size for the last added item
-            Sale currentSale = context.getSalesController().getCurrentSale();
-            if (!currentSale.isEmpty()) {
-                SaleItem lastItem = currentSale.getItems().get(currentSale.getItems().size() - 1);
-                lastItem.setSize(size);
-            }
-            
+            // Pass all parameters to addToCart so duplicate checking includes size and ice level
+            context.getSalesController().addToCart(selectedProduct, 1, sugarLevel, size, iceLevel);
             refreshCartDisplay();
         } catch (IllegalStateException e) {
             JOptionPane.showMessageDialog(this,

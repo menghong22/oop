@@ -13,11 +13,13 @@ public class SaleItem {
     private BigDecimal totalPrice;
     private String sugarLevel;
     private String size;
+    private String iceLevel;
     
     public SaleItem() {
         this.quantity = 1;
         this.sugarLevel = "100";
         this.size = "M";
+        this.iceLevel = "Normal";
     }
     
     public SaleItem(Product product, int quantity) {
@@ -136,6 +138,14 @@ public class SaleItem {
         }
     }
     
+    public String getIceLevel() {
+        return iceLevel != null && !iceLevel.trim().isEmpty() ? iceLevel : "Normal";
+    }
+    
+    public void setIceLevel(String iceLevel) {
+        this.iceLevel = iceLevel != null && !iceLevel.trim().isEmpty() ? iceLevel : "Normal";
+    }
+    
     private BigDecimal getSizeMultiplier() {
         return switch(getSize()) {
             case "S" -> new BigDecimal("0.8");
@@ -154,10 +164,23 @@ public class SaleItem {
     
 
     public String getDisplayName() {
-        if (getSugarLevel().equals("100")) {
-            return productName;
+        StringBuilder display = new StringBuilder(productName);
+        StringBuilder details = new StringBuilder();
+        
+        if (!getSugarLevel().equals("100")) {
+            details.append(getSugarLevel()).append("% sugar");
         }
-        return productName + " (" + getSugarLevel() + "% sugar)";
+        
+        if (!getIceLevel().equals("Normal")) {
+            if (details.length() > 0) details.append(", ");
+            details.append(getIceLevel()).append(" ice");
+        }
+        
+        if (details.length() > 0) {
+            display.append(" (").append(details).append(")");
+        }
+        
+        return display.toString();
     }
     
     public void incrementQuantity() {
