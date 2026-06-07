@@ -8,11 +8,6 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
-/**
- * Dialog for managing product categories.
- *
- * Provides create, edit, and delete support for category records.
- */
 public class CategoryManagerDialog extends JDialog {
 
     private final CategoryController categoryController;
@@ -21,6 +16,7 @@ public class CategoryManagerDialog extends JDialog {
     private JButton editButton;
     private JButton deleteButton;
 
+    //Constructor
     public CategoryManagerDialog(Frame parent, AppContext context) {
         super(parent, "Manage Categories", true);
         this.categoryController = context.getCategoryController();
@@ -33,12 +29,13 @@ public class CategoryManagerDialog extends JDialog {
         setResizable(false);
     }
 
+    // UI Initialization
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
         mainPanel.setBorder(new EmptyBorder(16, 16, 16, 16));
         mainPanel.setBackground(Color.WHITE);
 
-        JLabel titleLabel = new JLabel("🗂️ Category Management");
+        JLabel titleLabel = new JLabel("Category Management");
         titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
         mainPanel.add(titleLabel, BorderLayout.NORTH);
 
@@ -54,16 +51,16 @@ public class CategoryManagerDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         buttonPanel.setBackground(Color.WHITE);
 
-        JButton addButton = new JButton("➕ Add");
+        JButton addButton = new JButton("Add");
         addButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         addButton.addActionListener(e -> openCategoryEditor(null));
 
-        editButton = new JButton("✏️ Edit");
+        editButton = new JButton("Edit");
         editButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         editButton.addActionListener(e -> openCategoryEditor(categoryList.getSelectedValue()));
         editButton.setEnabled(false);
 
-        deleteButton = new JButton("🗑️ Delete");
+        deleteButton = new JButton("Delete");
         deleteButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         deleteButton.addActionListener(e -> deleteSelectedCategory());
         deleteButton.setEnabled(false);
@@ -81,6 +78,7 @@ public class CategoryManagerDialog extends JDialog {
         setContentPane(mainPanel);
     }
 
+    // Helper Methods
     private void refreshCategoryList() {
         listModel.clear();
         List<Category> categories = categoryController.getAllCategories();
@@ -90,12 +88,14 @@ public class CategoryManagerDialog extends JDialog {
         updateActionButtons();
     }
 
+    // Enable or disable edit/delete buttons based on selection
     private void updateActionButtons() {
         boolean selected = !categoryList.isSelectionEmpty();
         editButton.setEnabled(selected);
         deleteButton.setEnabled(selected);
     }
 
+    // Open category editor dialog for adding or editing a category
     private void openCategoryEditor(Category category) {
         CategoryEditorDialog editor = new CategoryEditorDialog(this, category);
         editor.setVisible(true);
@@ -104,6 +104,7 @@ public class CategoryManagerDialog extends JDialog {
         }
     }
 
+    // Delete the selected category after confirmation
     private void deleteSelectedCategory() {
         Category selected = categoryList.getSelectedValue();
         if (selected == null) {
@@ -132,6 +133,7 @@ public class CategoryManagerDialog extends JDialog {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
+    // Inner class for category editor dialog
     private class CategoryEditorDialog extends JDialog {
 
         private final JTextField nameField;

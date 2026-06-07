@@ -28,6 +28,7 @@ public class AddProductDialog extends JDialog {
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
     
+    // Constructor
     public AddProductDialog(JFrame parent, AppContext context) {
         super(parent, "Add New Product", true);
         this.context = context;
@@ -39,6 +40,7 @@ public class AddProductDialog extends JDialog {
         setResizable(false);
     }
     
+    // Initialize UI components
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
@@ -143,6 +145,7 @@ public class AddProductDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
+    // Helper method to create styled labels
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Segoe UI", Font.BOLD, 13));
@@ -150,6 +153,7 @@ public class AddProductDialog extends JDialog {
         return label;
     }
     
+    // Save product to database
     private void saveProduct() {
         try {
             String name = nameField.getText().trim();
@@ -192,10 +196,12 @@ public class AddProductDialog extends JDialog {
         }
     }
 
+    // Load categories from database
     private void loadCategories() {
         categories = context.getCategoryDAO().findAll();
     }
 
+    // Get category names for combo box
     private String[] getCategoryNames() {
         if (categories.isEmpty()) {
             return new String[]{"No categories configured"};
@@ -205,6 +211,7 @@ public class AddProductDialog extends JDialog {
                 .toArray(String[]::new);
     }
 
+    // Open file chooser to select product image
     private void chooseImage() {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Select product image");
@@ -221,6 +228,7 @@ public class AddProductDialog extends JDialog {
         }
     }
 
+    // Update image preview based on selected file
     private void updateImagePreview(String path) {
         if (path == null || path.trim().isEmpty()) {
             imagePreviewLabel.setText("No image selected");
@@ -246,6 +254,7 @@ public class AddProductDialog extends JDialog {
         }
     }
 
+    // Get selected category ID from combo box
     private Integer getSelectedCategoryId() {
         if (categories.isEmpty()) {
             return null;

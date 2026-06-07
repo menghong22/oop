@@ -8,6 +8,8 @@ import com.posapp.view.dialogs.AddProductDialog;
 import com.posapp.view.dialogs.CategoryManagerDialog;
 import com.posapp.view.dialogs.EditProductDialog;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -25,6 +27,7 @@ public class InventoryPanel extends JPanel {
     private JButton editButton;
     private JButton toggleButton;
     private JButton restockButton;
+    private JButton manageCategoriesButton;
     private JButton refreshButton;
     private JLabel statusLabel;
     private JLabel lowStockAlertLabel;
@@ -34,6 +37,7 @@ public class InventoryPanel extends JPanel {
     private static final Color CAFE_RED = new Color(211, 47, 47);
     private static final Color CAFE_ORANGE = new Color(255, 152, 0);
     
+    //Constructor
     public InventoryPanel(AppContext context) {
         this.context = context;
         
@@ -49,6 +53,7 @@ public class InventoryPanel extends JPanel {
         checkLowStock();
     }
     
+    //Toolbar
     private JPanel createToolbar() {
         JPanel toolbar = new JPanel(new BorderLayout(10, 10));
         toolbar.setBackground(Color.WHITE);
@@ -82,8 +87,8 @@ public class InventoryPanel extends JPanel {
         toggleButton.setForeground(Color.WHITE);
         toggleButton.setFocusPainted(false);
         toggleButton.addActionListener(e -> toggleProductStatus());
-        
-        JButton manageCategoriesButton = new JButton("Manage Categories");
+
+        manageCategoriesButton = new JButton("Manage Categories");
         manageCategoriesButton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         manageCategoriesButton.setBackground(CAFE_BROWN);
         manageCategoriesButton.setForeground(Color.WHITE);
@@ -132,14 +137,8 @@ public class InventoryPanel extends JPanel {
         
         return toolbar;
     }
-    
-    private void openCategoryManagerDialog() {
-        Frame parent = JOptionPane.getFrameForComponent(this);
-        CategoryManagerDialog dialog = new CategoryManagerDialog(parent, context);
-        dialog.setVisible(true);
-        refreshProductList();
-    }
-    
+
+    //Product Table
     private JScrollPane createProductTable() {
         tableModel = new ProductTableModel();
         productTable = new JTable(tableModel);
@@ -150,9 +149,9 @@ public class InventoryPanel extends JPanel {
         productTable.getTableHeader().setBackground(CAFE_BROWN);
         productTable.getTableHeader().setForeground(Color.WHITE);
         
-        productTable.addMouseListener(new java.awt.event.MouseAdapter() {
+        productTable.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
+            public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     openEditProductDialog();
                 }
@@ -171,9 +170,9 @@ public class InventoryPanel extends JPanel {
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         
         productTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer); // ID
-        productTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer); // Price
-        productTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer); // Stock
-        productTable.getColumnModel().getColumn(4).setCellRenderer(centerRenderer); // Category
+        productTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer); // Price
+        productTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer); // Stock
+        productTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer); // Category
         
         // Status column with conditional coloring
         DefaultTableCellRenderer statusRenderer = new DefaultTableCellRenderer() {
@@ -208,6 +207,7 @@ public class InventoryPanel extends JPanel {
         return scrollPane;
     }
     
+    //Status Bar
     private JPanel createStatusBar() {
         JPanel statusBar = new JPanel(new BorderLayout());
         statusBar.setBackground(Color.WHITE);
@@ -227,6 +227,7 @@ public class InventoryPanel extends JPanel {
         return statusBar;
     }
     
+    //Refresh Product
     private void refreshProductList() {
         setStatus("Loading products...");
         
@@ -244,6 +245,7 @@ public class InventoryPanel extends JPanel {
         );
     }
     
+    //Search
     private void searchProducts() {
         String keyword = searchField.getText().trim();
         if (keyword.isEmpty()) {
@@ -261,6 +263,7 @@ public class InventoryPanel extends JPanel {
         );
     }
     
+    //Check Stock
     private void checkLowStock() {
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getLowStockProducts(),
@@ -275,6 +278,7 @@ public class InventoryPanel extends JPanel {
         );
     }
     
+    //Add Product Dialog
     private void openAddProductDialog() {
         JFrame parent = (JFrame) SwingUtilities.getWindowAncestor(this);
         AddProductDialog dialog = new AddProductDialog(parent, context);
@@ -286,6 +290,7 @@ public class InventoryPanel extends JPanel {
         }
     }
     
+    //Edit Product Dialog
     private void openEditProductDialog() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -308,6 +313,7 @@ public class InventoryPanel extends JPanel {
         }
     }
     
+    //Toggle Active/Inactive
     private void toggleProductStatus() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -341,6 +347,7 @@ public class InventoryPanel extends JPanel {
         }
     }
     
+    //Restock Product
     private void restockProduct() {
         int selectedRow = productTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -377,6 +384,14 @@ public class InventoryPanel extends JPanel {
                 showError("Restock failed: " + e.getMessage());
             }
         }
+    }
+
+    //Category Manager Dialog
+    private void openCategoryManagerDialog() {
+        Frame parent = JOptionPane.getFrameForComponent(this);
+        CategoryManagerDialog dialog = new CategoryManagerDialog(parent, context);
+        dialog.setVisible(true);
+        refreshProductList();
     }
     
     private void setStatus(String message) {

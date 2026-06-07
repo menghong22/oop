@@ -23,6 +23,7 @@ public class ReceiptDialog extends JDialog {
     
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     
+    // Constructor
     public ReceiptDialog(JFrame parent, Sale sale) {
         super(parent, "Receipt - " + sale.getInvoiceNumber(), true);
         this.sale = sale;
@@ -34,6 +35,7 @@ public class ReceiptDialog extends JDialog {
         setResizable(false);
     }
     
+    // UI Initialization
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBackground(Color.WHITE);
@@ -164,6 +166,7 @@ public class ReceiptDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
+    // Receipt generation logic
     private void buildReceiptText() {
         List<ReceiptLineItem> items = new ArrayList<>();
         for (SaleItem item : sale.getItems()) {
@@ -191,6 +194,7 @@ public class ReceiptDialog extends JDialog {
         this.receiptText = ReceiptPrinterUtil.formatReceipt(data);
     }
     
+    // Printing logic
     private void printReceiptToPDF() {
         new Thread(() -> {
             try {
@@ -214,6 +218,7 @@ public class ReceiptDialog extends JDialog {
         }).start();
     }
     
+    // Thermal printer logic
     private void printToThermalPrinter() {
         new Thread(() -> {
             if (!ReceiptPrinterUtil.isPrinterAvailable()) {
@@ -239,6 +244,7 @@ public class ReceiptDialog extends JDialog {
         }).start();
     }
     
+    // Helper method to add total rows
     private void addTotalRow(JPanel panel, GridBagConstraints gbc, int row, 
                             String label, java.math.BigDecimal value, boolean isBold) {
         gbc.gridy = row;
@@ -258,6 +264,7 @@ public class ReceiptDialog extends JDialog {
     }
 }
 
+// Printable implementation for receipt printing
 class ReceiptPrintable implements java.awt.print.Printable {
     private final String receiptText;
     private static final Font RECEIPT_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 9);

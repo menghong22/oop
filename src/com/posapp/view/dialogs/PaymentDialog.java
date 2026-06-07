@@ -27,6 +27,7 @@ public class PaymentDialog extends JDialog {
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
     
+    // Constructor
     public PaymentDialog(JFrame parent, String title, BigDecimal total, boolean isCash) {
         super(parent, title, true);
         this.total = total;
@@ -38,6 +39,7 @@ public class PaymentDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
     
+    // UI Initialization
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
         mainPanel.setBorder(new EmptyBorder(25, 30, 25, 30));
@@ -158,6 +160,7 @@ public class PaymentDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
+    // Payment logic
     private void calculateChange() {
         try {
             BigDecimal received = new BigDecimal(amountField.getText());
@@ -179,6 +182,7 @@ public class PaymentDialog extends JDialog {
         }
     }
     
+    // Payment confirmation
     private void confirmPayment() {
         if (isCash) {
             try {

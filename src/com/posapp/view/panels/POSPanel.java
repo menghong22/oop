@@ -1,7 +1,6 @@
 package com.posapp.view.panels;
 
 import com.posapp.AppContext;
-import com.posapp.model.Category;
 import com.posapp.model.Product;
 import com.posapp.model.Sale;
 import com.posapp.util.CurrencyUtil;
@@ -13,7 +12,6 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
-import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -61,6 +59,7 @@ public class POSPanel extends JPanel {
     private static final Font PLAIN14 = new Font("Segoe UI", Font.PLAIN, 14);
     private static final Font PLAIN16 = new Font("Segoe UI", Font.PLAIN, 16);
     
+    // Constructor
     public POSPanel(AppContext context) {
         this.context = context;
         this.currentProducts = new java.util.ArrayList<>();
@@ -98,6 +97,7 @@ public class POSPanel extends JPanel {
         refreshProductList();
     }
     
+    // Creates the MENU PANEL
     private JPanel createLeftPanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
         panel.setBackground(Color.WHITE);
@@ -135,7 +135,6 @@ public class POSPanel extends JPanel {
         // ===== CATEGORY BUTTONS =====
         categoryButtonPanel = new JPanel(new GridLayout(2, 2, 5, 5));
         categoryButtonPanel.setBackground(Color.WHITE);
-        loadCategoryButtons();
         
         JPanel searchAndCategories = new JPanel(new BorderLayout(5, 5));
         searchAndCategories.setBackground(Color.WHITE);
@@ -185,53 +184,7 @@ public class POSPanel extends JPanel {
         
         return panel;
     }
-    
-    private void addCategoryButton(JPanel panel, String text, Color color, int categoryId) {
-        JButton button = new JButton(text);
-        button.setFont(PLAIN12);
-        button.setBackground(color);
-        button.setForeground(Color.WHITE);
-        button.setFocusPainted(false);
-        button.addActionListener(e -> loadProductsByCategory(categoryId));
-        panel.add(button);
-    }
 
-    private void loadCategoryButtons() {
-        List<Category> categories = context.getCategoryDAO().findAll();
-        categoryButtonPanel.removeAll();
-
-        if (categories.isEmpty()) {
-            addCategoryButton(categoryButtonPanel, "🧊 Cold Drinks", CAFE_BLUE, 1);
-            addCategoryButton(categoryButtonPanel, "☕ Hot Drinks", CAFE_RED, 2);
-            addCategoryButton(categoryButtonPanel, "🍧 Frappe", new Color(156, 39, 176), 3);
-            addCategoryButton(categoryButtonPanel, "🥤 Soda", CAFE_GREEN, 4);
-        } else {
-            for (int i = 0; i < categories.size(); i++) {
-                Category category = categories.get(i);
-                addCategoryButton(categoryButtonPanel,
-                        category.getName(),
-                        getCategoryColor(i),
-                        category.getId());
-            }
-        }
-
-        categoryButtonPanel.revalidate();
-        categoryButtonPanel.repaint();
-    }
-
-    private Color getCategoryColor(int index) {
-        Color[] colors = {
-            CAFE_BLUE,
-            CAFE_RED,
-            new Color(156, 39, 176),
-            CAFE_GREEN,
-            new Color(255, 152, 0),
-            new Color(63, 81, 181),
-            new Color(233, 30, 99),
-            new Color(0, 150, 136)
-        };
-        return colors[index % colors.length];
-    }
     
     private JPanel createMiddlePanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
@@ -281,7 +234,7 @@ public class POSPanel extends JPanel {
         removeBtn.setForeground(Color.WHITE);
         removeBtn.addActionListener(e -> removeSelectedItem());
         
-        clearCartBtn = new JButton("🗑️ Clear All");
+        clearCartBtn = new JButton("Clear All");
         clearCartBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         clearCartBtn.setBackground(Color.DARK_GRAY);
         clearCartBtn.setForeground(Color.WHITE);
@@ -812,11 +765,11 @@ public class POSPanel extends JPanel {
                         45, 45, Image.SCALE_SMOOTH);
                     imageLabel.setIcon(new ImageIcon(scaledImage));
                 } catch (Exception e) {
-                    imageLabel.setText("📦");
+                    imageLabel.setText("IMG");
                     imageLabel.setFont(new Font("Segoe UI", Font.PLAIN, 24));
                 }
             } else {
-                imageLabel.setText("📦");
+                imageLabel.setText("IMG");
                 imageLabel.setFont(new Font("Segoe UI", Font.PLAIN, 24));
             }
             

@@ -29,6 +29,7 @@ public class EditProductDialog extends JDialog {
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
     private static final Color CAFE_GREEN = new Color(76, 175, 80);
     
+    //Constructor
     public EditProductDialog(JFrame parent, AppContext context, Product product) {
         super(parent, "Edit Product - " + product.getName(), true);
         this.context = context;
@@ -42,6 +43,7 @@ public class EditProductDialog extends JDialog {
         setResizable(false);
     }
     
+    //UI Initialization
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
@@ -145,6 +147,7 @@ public class EditProductDialog extends JDialog {
         setContentPane(mainPanel);
     }
     
+    //Helper methods
     private JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font("Segoe UI", Font.BOLD, 13));
@@ -152,6 +155,7 @@ public class EditProductDialog extends JDialog {
         return label;
     }
     
+    //Data loading and saving
     private void loadProductData() {
         nameField.setText(product.getName());
         priceField.setText(product.getPrice().toString());
@@ -171,6 +175,7 @@ public class EditProductDialog extends JDialog {
         }
     }
     
+    //Validation and saving
     private void saveProduct() {
         try {
             String name = nameField.getText().trim();
@@ -207,10 +212,12 @@ public class EditProductDialog extends JDialog {
         }
     }
 
+    //Category loading and image handling
     private void loadCategories() {
         categories = context.getCategoryDAO().findAll();
     }
 
+    //Utility methods
     private String[] getCategoryNames() {
         if (categories.isEmpty()) {
             return new String[]{"No categories configured"};
@@ -220,6 +227,7 @@ public class EditProductDialog extends JDialog {
                 .toArray(String[]::new);
     }
 
+    //Image selection and preview
     private void chooseImage() {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Select product image");
@@ -236,6 +244,7 @@ public class EditProductDialog extends JDialog {
         }
     }
 
+    //Image preview update
     private void updateImagePreview(String path) {
         if (path == null || path.trim().isEmpty()) {
             imagePreviewLabel.setText("No image selected");
@@ -261,6 +270,7 @@ public class EditProductDialog extends JDialog {
         }
     }
 
+    //Helper method to get selected category ID
     private Integer getSelectedCategoryId() {
         if (categories.isEmpty()) {
             return null;
