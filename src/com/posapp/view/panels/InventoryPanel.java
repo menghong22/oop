@@ -10,6 +10,7 @@ import com.posapp.view.dialogs.EditProductDialog;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.sql.SQLException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -350,7 +351,7 @@ public class InventoryPanel extends JPanel {
                 }
                 refreshProductList();
                 setStatus("Product " + action + "d: " + product.getName());
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 showError("Failed to " + action + " product: " + e.getMessage());
             }
         }
@@ -420,7 +421,7 @@ public class InventoryPanel extends JPanel {
                 context.getInventoryController().deleteProduct(product.getId());
                 refreshProductList();
                 setStatus("Product removed: " + product.getName());
-            } catch (Exception e) {
+            } catch (SQLException e) {
                 showError("Failed to remove product: " + e.getMessage());
             }
         }

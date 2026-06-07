@@ -25,11 +25,6 @@ public class LoginDialog extends JDialog {
     // Café branding colors
     private static final Color CAFE_BROWN = new Color(101, 67, 33);    // Dark brown
     private static final Color CAFE_CREAM = new Color(255, 248, 244);  // Warm cream
-    private static final Color CAFE_ACCENT = new Color(184, 134, 11);  // Golden accent
-    private static final Color INPUT_BACKGROUND = new Color(250, 242, 238);  //text field background
-    private static final Color RED_FADED = new Color(255, 218, 214);    //red background for error state
-    private static final Color RED_HIGHLIGHT = new Color(186, 26, 26);     //dark red for error text
-    private static final Color GRAY_TEXT = new Color(78, 69, 61);     //gray for subtitles and hints
     
     public LoginDialog(JFrame parent, AppContext context) {
         super(parent, "Cafe POS System - Login", true);

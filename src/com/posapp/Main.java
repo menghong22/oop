@@ -56,7 +56,6 @@ public class Main {
             
         } catch (Exception e) {
             System.err.println("FATAL ERROR: " + e.getMessage());
-            e.printStackTrace();
             
             JOptionPane.showMessageDialog(
                 null,
