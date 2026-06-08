@@ -244,7 +244,7 @@ public class InventoryPanel extends JPanel {
             }
         );
     }
-    
+
     //Search
     private void searchProducts() {
         String keyword = searchField.getText().trim();

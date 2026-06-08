@@ -14,7 +14,7 @@ private final String[] columnNames = {"ID", "Name", "Price", "Stock", "Category"
     public ProductTableModel() {
         this.products = new ArrayList<>();
     }
-    
+
     public ProductTableModel(List<Product> products) {
         this.products = products != null ? products : new ArrayList<>();
     }
