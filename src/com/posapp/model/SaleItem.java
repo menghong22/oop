@@ -12,10 +12,14 @@ public class SaleItem {
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
     private String sugarLevel;
+    private String size;
+    private String iceLevel;
     
     public SaleItem() {
         this.quantity = 1;
         this.sugarLevel = "100";
+        this.size = "M";
+        this.iceLevel = "Normal";
     }
     
     public SaleItem(Product product, int quantity) {
@@ -28,6 +32,7 @@ public class SaleItem {
         this.productName = product.getName();
         this.quantity = quantity;
         this.unitPrice = product.getPrice();
+        this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
         // Calculate the line total
         this.totalPrice = product.getPrice()
                 .multiply(BigDecimal.valueOf(quantity))
@@ -87,7 +92,8 @@ public class SaleItem {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
         if (this.unitPrice != null) {
-            this.totalPrice = this.unitPrice
+            BigDecimal adjustedPrice = getAdjustedUnitPrice();
+            this.totalPrice = adjustedPrice
                     .multiply(BigDecimal.valueOf(quantity))
                     .setScale(2, java.math.RoundingMode.HALF_UP);
         }
@@ -117,17 +123,70 @@ public class SaleItem {
         this.sugarLevel = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel : "100";
     }
     
+    public String getSize() {
+        return size != null && !size.trim().isEmpty() ? size : "M";
+    }
+    
+    public void setSize(String size) {
+        this.size = size != null && !size.trim().isEmpty() ? size : "M";
+        // Recalculate total price with new size multiplier
+        if (this.unitPrice != null) {
+            BigDecimal adjustedPrice = getAdjustedUnitPrice();
+            this.totalPrice = adjustedPrice
+                    .multiply(BigDecimal.valueOf(this.quantity))
+                    .setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+    }
+    
+    public String getIceLevel() {
+        return iceLevel != null && !iceLevel.trim().isEmpty() ? iceLevel : "Normal";
+    }
+    
+    public void setIceLevel(String iceLevel) {
+        this.iceLevel = iceLevel != null && !iceLevel.trim().isEmpty() ? iceLevel : "Normal";
+    }
+    
+    private BigDecimal getSizeMultiplier() {
+        return switch(getSize()) {
+            case "S" -> new BigDecimal("0.8");
+            case "M" -> BigDecimal.ONE;
+            case "L" -> new BigDecimal("1.3");
+            case "XL" -> new BigDecimal("1.6");
+            default -> BigDecimal.ONE;
+        };
+    }
+    
+    public BigDecimal getAdjustedUnitPrice() {
+        if (unitPrice == null) return BigDecimal.ZERO;
+        return unitPrice.multiply(getSizeMultiplier())
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+    
 
     public String getDisplayName() {
-        if (getSugarLevel().equals("100")) {
-            return productName;
+        StringBuilder display = new StringBuilder(productName);
+        StringBuilder details = new StringBuilder();
+        
+        if (!getSugarLevel().equals("100")) {
+            details.append(getSugarLevel()).append("% sugar");
         }
-        return productName + " (" + getSugarLevel() + "% sugar)";
+        
+        if (!getIceLevel().equals("Normal")) {
+            if (details.length() > 0) details.append(", ");
+            details.append(getIceLevel()).append(" ice");
+        }
+        
+        if (details.length() > 0) {
+            display.append(" (").append(details).append(")");
+        }
+        
+        return display.toString();
     }
     
     public void incrementQuantity() {
         this.quantity++;
-        this.totalPrice = this.unitPrice
+        BigDecimal adjustedPrice = getAdjustedUnitPrice();
+        this.totalPrice = adjustedPrice
                 .multiply(BigDecimal.valueOf(this.quantity))
                 .setScale(2, java.math.RoundingMode.HALF_UP);
     }
@@ -135,7 +194,8 @@ public class SaleItem {
     public void decrementQuantity() {
         if (this.quantity > 1) {
             this.quantity--;
-            this.totalPrice = this.unitPrice
+            BigDecimal adjustedPrice = getAdjustedUnitPrice();
+            this.totalPrice = adjustedPrice
                     .multiply(BigDecimal.valueOf(this.quantity))
                     .setScale(2, java.math.RoundingMode.HALF_UP);
         }

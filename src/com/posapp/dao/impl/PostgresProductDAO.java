@@ -282,32 +282,59 @@ public class PostgresProductDAO implements ProductDAO {
     }
     
     @Override
-    public void deactivate(Integer productId) {
+    public void deactivate(Integer productId) throws SQLException {
         String sql = "UPDATE products SET is_active=false WHERE id=?";
         
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, productId);
-            stmt.executeUpdate();
+            int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected == 0) {
+                throw new SQLException("Product not found with id: " + productId);
+            }
             
         } catch (SQLException e) {
             System.err.println("Error deactivating product: " + e.getMessage());
+            throw e;
         }
     }
     
     @Override
-    public void activate(Integer productId) {
+    public void activate(Integer productId) throws SQLException {
         String sql = "UPDATE products SET is_active=true WHERE id=?";
         
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, productId);
-            stmt.executeUpdate();
+            int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected == 0) {
+                throw new SQLException("Product not found with id: " + productId);
+            }
             
         } catch (SQLException e) {
             System.err.println("Error activating product: " + e.getMessage());
+            throw e;
+        }
+    }
+    
+    @Override
+    public void delete(Integer productId) throws SQLException {
+        String sql = "DELETE FROM products WHERE id = ?";
+        
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setInt(1, productId);
+            int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected == 0) {
+                throw new SQLException("Product not found with id: " + productId);
+            }
+            
+        } catch (SQLException e) {
+            System.err.println("Error deleting product: " + e.getMessage());
+            throw e;
         }
     }
     

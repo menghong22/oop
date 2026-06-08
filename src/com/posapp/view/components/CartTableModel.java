@@ -7,7 +7,7 @@ import javax.swing.table.AbstractTableModel;
 
 public class CartTableModel extends AbstractTableModel {
     
-    private final String[] columnNames = {"Product", "Qty", "Unit Price", "Total"};
+    private final String[] columnNames = {"Product", "Size", "Qty", "Unit Price", "Total"};
     private Sale sale;
     
     public CartTableModel(Sale sale) {
@@ -47,9 +47,10 @@ public class CartTableModel extends AbstractTableModel {
         
         return switch (columnIndex) {
             case 0 -> item.getDisplayName();
-            case 1 -> item.getQuantity();
-            case 2 -> CurrencyUtil.format(item.getUnitPrice());
-            case 3 -> CurrencyUtil.format(item.getTotalPrice());
+            case 1 -> item.getSize();
+            case 2 -> item.getQuantity();
+            case 3 -> CurrencyUtil.format(item.getAdjustedUnitPrice());
+            case 4 -> CurrencyUtil.format(item.getTotalPrice());
             default -> "";
         };
     }
@@ -58,9 +59,10 @@ public class CartTableModel extends AbstractTableModel {
     public Class<?> getColumnClass(int columnIndex) {
         return switch (columnIndex) {
             case 0 -> String.class;
-            case 1 -> Integer.class;
-            case 2 -> String.class;
+            case 1 -> String.class;
+            case 2 -> Integer.class;
             case 3 -> String.class;
+            case 4 -> String.class;
             default -> Object.class;
         };
     }

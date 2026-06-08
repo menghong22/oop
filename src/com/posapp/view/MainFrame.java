@@ -247,19 +247,22 @@ public class MainFrame extends JFrame {
     
     // About dialog
     private void showAboutDialog() {
-        JOptionPane.showMessageDialog(
-            this,
-            "Cafe POS System v1.0\n\n" +
-            "A complete Point of Sale system\n" +
-            "for coffee shops and cafes.\n\n" +
-            "Built with:\n" +
-            "  Java Swing (UI)\n" +
-            "  PostgreSQL (Database)\n" +
-            "  Supabase (Cloud Hosting)\n\n" +
-            "Team Leader: Chin Menghong\n" +
-            "Backend: Ouk Puthirith\n" +
-            "Frontend: Eang Mengly\n\n" +
-            "(c) 2026 - All Rights Reserved",
+        JOptionPane.showMessageDialog(this, """
+                                            Cafe POS System v1.0
+                                            
+                                            A complete Point of Sale system
+                                            for coffee shops and cafes.
+                                            
+                                            Built with:
+                                              Java Swing (UI)
+                                              PostgreSQL (Database)
+                                              Supabase (Cloud Hosting)
+                                            
+                                            Team Leader: Chin Menghong
+                                            Backend: Ouk Puthirith
+                                            Frontend: Eang Mengly
+                                            
+                                            (c) 2026 - All Rights Reserved""",
             "About Cafe POS System",
             JOptionPane.INFORMATION_MESSAGE
         );

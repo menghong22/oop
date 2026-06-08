@@ -44,14 +44,18 @@ public class SalesController {
     }
     
     public void addToCart(Product product, int quantity) {
-        addToCart(product, quantity, "100");
+        addToCart(product, quantity, "100", "M", "Normal");
     }
     
     public void addToCart(Product product, String sugarLevel) {
-        addToCart(product, 1, sugarLevel);
+        addToCart(product, 1, sugarLevel, "M", "Normal");
     }
     
     public void addToCart(Product product, int quantity, String sugarLevel) {
+        addToCart(product, quantity, sugarLevel, "M", "Normal");
+    }
+    
+    public void addToCart(Product product, int quantity, String sugarLevel, String size, String iceLevel) {
         // Safety check: Is there enough stock?
         if (product.getStock() < quantity) {
             throw new IllegalStateException(
@@ -60,28 +64,40 @@ public class SalesController {
         }
         
         String normalizedSugar = sugarLevel != null && !sugarLevel.trim().isEmpty() ? sugarLevel.trim() : "100";
+        String normalizedSize = size != null && !size.trim().isEmpty() ? size : "M";
+        String normalizedIce = iceLevel != null && !iceLevel.trim().isEmpty() ? iceLevel : "Normal";
         
-        // Check if this product and sugar level already exists in the cart
+        // Check if this product with same sugar level, size, and ice level already exists in the cart
         boolean found = false;
         for (SaleItem item : currentSale.getItems()) {
             if (item.getProductId().equals(product.getId()) &&
-                item.getSugarLevel().equals(normalizedSugar)) {
+                item.getSugarLevel().equals(normalizedSugar) &&
+                item.getSize().equals(normalizedSize) &&
+                item.getIceLevel().equals(normalizedIce)) {
                 item.setQuantity(item.getQuantity() + quantity);
                 found = true;
                 System.out.println("🛒 Updated cart: " + product.getName() + 
-                    " (" + normalizedSugar + "% sugar) ×" + item.getQuantity());
+                    " (" + normalizedSugar + "% sugar, " + normalizedSize + ", " + normalizedIce + " ice) ×" + item.getQuantity());
                 break;
             }
         }
         
         if (!found) {
-            SaleItem newItem = new SaleItem(product, quantity);
+            SaleItem newItem = new SaleItem(product, quantity, normalizedSugar);
+            newItem.setSize(normalizedSize);
+            newItem.setIceLevel(normalizedIce);
             currentSale.addItem(newItem);
             System.out.println("🛒 Added to cart: " + product.getName() + 
-                " (" + normalizedSugar + "% sugar) ×" + quantity + " @ $" + product.getPrice());
+                " (" + normalizedSugar + "% sugar, " + normalizedSize + ", " + normalizedIce + " ice) ×" + quantity + " @ $" + product.getPrice());
         }
         
         currentSale.calculateTotals();
+    }
+    
+    @Deprecated
+    public void addToCartOld(Product product, int quantity, String sugarLevel) {
+        // Deprecated: Use addToCart(Product, int, String, String, String) instead with size and ice level
+        addToCart(product, quantity, sugarLevel, "M", "Normal");
     }
     
     public void addToCart(Product product) {
