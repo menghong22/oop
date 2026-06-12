@@ -1,6 +1,7 @@
 package com.posapp.view.components;
 
 import com.posapp.model.Product;
+import com.posapp.model.Category;
 import com.posapp.util.CurrencyUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,7 @@ public class ProductTableModel extends AbstractTableModel {
     
 private final String[] columnNames = {"ID", "Name", "Price", "Stock", "Category", "Status"};
     private List<Product> products;
+    private java.util.Map<Integer, String> categoryNames = new java.util.HashMap<>();
     
     public ProductTableModel() {
         this.products = new ArrayList<>();
@@ -21,6 +23,18 @@ private final String[] columnNames = {"ID", "Name", "Price", "Stock", "Category"
     
     public void setProducts(List<Product> products) {
         this.products = products != null ? products : new ArrayList<>();
+        fireTableDataChanged();
+    }
+
+    public void setCategoryNames(List<Category> categories) {
+        categoryNames.clear();
+        if (categories != null) {
+            for (Category c : categories) {
+                if (c != null && c.getId() != null) {
+                    categoryNames.put(c.getId(), c.getName());
+                }
+            }
+        }
         fireTableDataChanged();
     }
     
@@ -86,13 +100,17 @@ private final String[] columnNames = {"ID", "Name", "Price", "Stock", "Category"
         
         Product product = products.get(rowIndex);
         
-    return switch (columnIndex) {
+        return switch (columnIndex) {
         case 0 -> product.getId();
         case 1 -> product.getName();
         case 2 -> CurrencyUtil.format(product.getPrice());
         case 3 -> product.getStock();
-        case 4 -> product.getCategoryId() != null ? 
-            "Cat #" + product.getCategoryId() : "None";
+        case 4 -> {
+            Integer cid = product.getCategoryId();
+            if (cid == null) yield "None";
+            String name = categoryNames.get(cid);
+            yield name != null ? name : "Cat #" + cid;
+        }
         case 5 -> product.isActive() ? "Active" : "Inactive";
         default -> null;
     }; // Show category ID (we could look up the name later)

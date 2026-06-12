@@ -240,13 +240,20 @@ public class InventoryPanel extends JPanel {
     //Refresh Product
     private void refreshProductList() {
         setStatus("Loading products...");
-        
+
         SwingWorkerUtil.execute(
             () -> context.getInventoryController().getAllProducts(),
             products -> {
                 tableModel.setProducts(products);
                 setStatus(products.size() + " products loaded");
                 checkLowStock();
+
+                // also load categories and provide names to the table model
+                SwingWorkerUtil.execute(
+                    () -> context.getCategoryController().getAllCategories(),
+                    categories -> tableModel.setCategoryNames(categories),
+                    err -> {}
+                );
             },
             error -> {
                 setStatus("Error: " + error.getMessage());
