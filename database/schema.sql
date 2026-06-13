@@ -58,12 +58,15 @@ CREATE TABLE sales (
     id SERIAL PRIMARY KEY,
     invoice_number VARCHAR(20) UNIQUE NOT NULL,
     user_id INTEGER REFERENCES users(id),
+    cashier_name VARCHAR(100),
     subtotal DECIMAL(10,2) NOT NULL,
     tax DECIMAL(10,2) NOT NULL DEFAULT 0,
     discount DECIMAL(10,2) DEFAULT 0,
     total DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(20) NOT NULL,
     payment_reference VARCHAR(100),
+    amount_paid DECIMAL(10,2) DEFAULT 0,
+    change_amount DECIMAL(10,2) DEFAULT 0,
     sale_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(20) DEFAULT 'completed'
 );
@@ -77,7 +80,9 @@ CREATE TABLE sale_items (
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     unit_price DECIMAL(10,2) NOT NULL,
     total_price DECIMAL(10,2) NOT NULL,
-    sugar_level VARCHAR(10) NOT NULL DEFAULT '100'
+    sugar_level VARCHAR(20) DEFAULT '100',
+    size VARCHAR(10) DEFAULT 'M',
+    ice_level VARCHAR(20) DEFAULT 'Normal'
 );
 
 -- ===== INVENTORY TRANSACTIONS TABLE =====

@@ -43,7 +43,7 @@ public class PostgresSaleDAO implements SaleDAO {
                 
                 conn.commit();
                 
-                System.out.println("Sale saved: " + invoiceNumber + 
+                System.out.println("✅ Sale saved: " + invoiceNumber + 
                     " | Items: " + sale.getItems().size() + 
                     " | Total: $" + sale.getTotal());
                 
@@ -68,20 +68,24 @@ public class PostgresSaleDAO implements SaleDAO {
     }
     
     private Integer insertSale(Connection conn, Sale sale) throws SQLException {
-        String sql = "INSERT INTO sales (invoice_number, user_id, subtotal, " +
-                     "tax, discount, total, payment_method, payment_reference, status) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
+        String sql = "INSERT INTO sales (invoice_number, user_id, cashier_name, " +
+                     "subtotal, tax, discount, total, payment_method, payment_reference, " +
+                     "amount_paid, change_amount, status) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
         
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, sale.getInvoiceNumber());
             stmt.setInt(2, sale.getUserId());
-            stmt.setBigDecimal(3, sale.getSubtotal());
-            stmt.setBigDecimal(4, sale.getTax());
-            stmt.setBigDecimal(5, sale.getDiscount() != null ? sale.getDiscount() : BigDecimal.ZERO);
-            stmt.setBigDecimal(6, sale.getTotal());
-            stmt.setString(7, sale.getPaymentMethod());
-            stmt.setString(8, sale.getPaymentReference());
-            stmt.setString(9, sale.getStatus() != null ? sale.getStatus() : "completed");
+            stmt.setString(3, sale.getCashierName());
+            stmt.setBigDecimal(4, sale.getSubtotal());
+            stmt.setBigDecimal(5, sale.getTax());
+            stmt.setBigDecimal(6, sale.getDiscount() != null ? sale.getDiscount() : BigDecimal.ZERO);
+            stmt.setBigDecimal(7, sale.getTotal());
+            stmt.setString(8, sale.getPaymentMethod());
+            stmt.setString(9, sale.getPaymentReference());
+            stmt.setBigDecimal(10, sale.getAmountPaid() != null ? sale.getAmountPaid() : BigDecimal.ZERO);
+            stmt.setBigDecimal(11, sale.getChange() != null ? sale.getChange() : BigDecimal.ZERO);
+            stmt.setString(12, sale.getStatus() != null ? sale.getStatus() : "completed");
             
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
@@ -94,7 +98,8 @@ public class PostgresSaleDAO implements SaleDAO {
     
     private void insertSaleItem(Connection conn, SaleItem item) throws SQLException {
         String sql = "INSERT INTO sale_items (sale_id, product_id, product_name, " +
-                     "quantity, unit_price, total_price, sugar_level) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                     "quantity, unit_price, total_price, sugar_level, size, ice_level) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, item.getSaleId());
@@ -103,7 +108,9 @@ public class PostgresSaleDAO implements SaleDAO {
             stmt.setInt(4, item.getQuantity());
             stmt.setBigDecimal(5, item.getUnitPrice());
             stmt.setBigDecimal(6, item.getTotalPrice());
-            stmt.setString(7, item.getSugarLevel());
+            stmt.setString(7, item.getSugarLevel() != null ? item.getSugarLevel() : "100");
+            stmt.setString(8, item.getSize() != null ? item.getSize() : "M");
+            stmt.setString(9, item.getIceLevel() != null ? item.getIceLevel() : "Normal");
             stmt.executeUpdate();
         }
     }
@@ -438,6 +445,11 @@ public class PostgresSaleDAO implements SaleDAO {
         sale.setPaymentReference(rs.getString("payment_reference"));
         sale.setSaleTime(rs.getTimestamp("sale_time"));
         sale.setStatus(rs.getString("status"));
+        
+        try { sale.setCashierName(rs.getString("cashier_name")); } catch (SQLException e) {}
+        try { sale.setAmountPaid(rs.getBigDecimal("amount_paid")); } catch (SQLException e) {}
+        try { sale.setChange(rs.getBigDecimal("change_amount")); } catch (SQLException e) {}
+        
         return sale;
     }
     
@@ -451,6 +463,10 @@ public class PostgresSaleDAO implements SaleDAO {
         item.setUnitPrice(rs.getBigDecimal("unit_price"));
         item.setTotalPrice(rs.getBigDecimal("total_price"));
         item.setSugarLevel(rs.getString("sugar_level"));
+        
+        try { item.setSize(rs.getString("size")); } catch (SQLException e) { item.setSize("M"); }
+        try { item.setIceLevel(rs.getString("ice_level")); } catch (SQLException e) { item.setIceLevel("Normal"); }
+        
         return item;
     }
 }

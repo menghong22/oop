@@ -149,7 +149,7 @@ public class ReceiptPrinterUtil {
         sb.append(String.format("%-15s %s", "Cashier:", data.getCashierName())).append("\n");
         sb.append(line).append("\n");
         
-        sb.append(String.format("%-16s %3s %8s", "ITEM", "QTY", "PRICE")).append("\n");
+        sb.append(String.format("%-10s %3s %8s", "ITEM", "QTY", "PRICE")).append("\n");
         sb.append(thinLine).append("\n");
         
         for (ReceiptLineItem item : data.getItems()) {
@@ -157,7 +157,7 @@ public class ReceiptPrinterUtil {
             String qty = String.valueOf(item.getQuantity());
             String total = CurrencyUtil.formatPlain(item.getTotalPrice());
             
-            sb.append(String.format("%-16s %3s %8s", name, qty, total)).append("\n");
+            sb.append(String.format("%-10s %3s %8s", name, qty, total)).append("\n");
 
             if (item.getSugarLevel() != null && !item.getSugarLevel().equals("100")) {
                 String sugarText = "  " + item.getSugarLevel() + "% sugar";
