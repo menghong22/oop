@@ -97,6 +97,7 @@ public class ReceiptPrinterUtil {
             
             // THIS SHOWS THE PRINT DIALOG
             if (job.printDialog()) {
+                System.out.println(receiptText);
                 job.print();
                 System.out.println("Receipt sent to printer/PDF");
             } else {
@@ -149,15 +150,15 @@ public class ReceiptPrinterUtil {
         sb.append(String.format("%-15s %s", "Cashier:", data.getCashierName())).append("\n");
         sb.append(line).append("\n");
         
-        sb.append(String.format("%-10s %3s %8s", "ITEM", "QTY", "PRICE")).append("\n");
-        sb.append(thinLine).append("\n");
+        sb.append(String.format("%-16s %4s %8s", "ITEM", "QTY", "PRICE")).append("\n");
+        sb.append(line).append("\n");
         
         for (ReceiptLineItem item : data.getItems()) {
             String name = truncate(item.getProductName(), 16);
             String qty = String.valueOf(item.getQuantity());
             String total = CurrencyUtil.formatPlain(item.getTotalPrice());
             
-            sb.append(String.format("%-10s %3s %8s", name, qty, total)).append("\n");
+            sb.append(String.format("%-16s %4s %8s", name, qty, total)).append("\n");
 
             if (item.getSugarLevel() != null && !item.getSugarLevel().equals("100")) {
                 String sugarText = "  " + item.getSugarLevel() + "% sugar";
@@ -171,7 +172,7 @@ public class ReceiptPrinterUtil {
             }
         }
         
-        sb.append(line).append("\n");
+        sb.append(line).append("\n\n");
         sb.append(String.format("%-20s %11s", "SUBTOTAL:", 
             CurrencyUtil.formatPlain(data.getSubtotal()))).append("\n");
         sb.append(String.format("%-20s %11s", "TAX (10%):", 
@@ -318,7 +319,7 @@ public class ReceiptPrinterUtil {
 class ReceiptPrintable implements Printable {
     
     private final String receiptText;
-    private static final Font RECEIPT_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 9);
+    private static final Font RECEIPT_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 7);
     
     public ReceiptPrintable(String receiptText) {
         this.receiptText = receiptText;
@@ -335,8 +336,9 @@ class ReceiptPrintable implements Printable {
         Graphics2D g2d = (Graphics2D) graphics;
         g2d.setFont(RECEIPT_FONT);
         
-        int x = 10;
-        int y = 10;
+        // Use the imageable area to respect printer margins
+        int x = (int) pageFormat.getImageableX() + 5;
+        int y = (int) pageFormat.getImageableY() + 10;
         int lineHeight = g2d.getFontMetrics().getHeight();
         
         String[] lines = receiptText.split("\n");
