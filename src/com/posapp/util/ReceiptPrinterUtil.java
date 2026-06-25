@@ -90,12 +90,15 @@ public class ReceiptPrinterUtil {
         }
     }
 
+    // DEPRECATED - This method shows a print dialog which we want to avoid
+    // Keep it but don't call it automatically
+    @Deprecated
     public static void printWithDialog(String receiptText) {
         try {
             PrinterJob job = PrinterJob.getPrinterJob();
             job.setPrintable(new ReceiptPrintable(receiptText));
             
-            // THIS SHOWS THE PRINT DIALOG
+            // This shows the print dialog - we want to avoid this
             if (job.printDialog()) {
                 System.out.println(receiptText);
                 job.print();
@@ -105,6 +108,72 @@ public class ReceiptPrinterUtil {
             }
         } catch (PrinterException e) {
             System.err.println("Print error: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * NEW METHOD - Prints without showing any dialog
+     * This is the method you should use from ReceiptDialog
+     */
+    public static boolean printWithoutDialog(String receiptText, String printerName) {
+        try {
+            PrintService printer = findPrinter(printerName);
+            
+            if (printer == null) {
+                System.err.println("❌ No printer found!");
+                return false;
+            }
+            
+            System.out.println("🖨️ Printing to: " + printer.getName());
+            
+            PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPrintService(printer);
+            job.setPrintable(new ReceiptPrintable(receiptText));
+            
+            PrintRequestAttributeSet attributes = new HashPrintRequestAttributeSet();
+            attributes.add(new Copies(1));
+            
+            job.print(attributes);
+            
+            System.out.println("✅ Receipt printed successfully!");
+            return true;
+            
+        } catch (PrinterException e) {
+            System.err.println("❌ Print error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    // Keep existing print method for backward compatibility
+    public static boolean print(String receiptText, String printerName) {
+        try {
+            PrintService printer = findPrinter(printerName);
+            
+            if (printer == null) {
+                System.err.println("❌ No printer found! " +
+                    "Please connect a printer and try again.");
+                return false;
+            }
+            
+            System.out.println("🖨️ Printing to: " + printer.getName());
+            
+            PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPrintService(printer);
+            job.setPrintable(new ReceiptPrintable(receiptText));
+            
+            PrintRequestAttributeSet attributes = new HashPrintRequestAttributeSet();
+            attributes.add(new Copies(1));
+            
+            job.print(attributes);
+            
+            System.out.println("✅ Receipt printed successfully!");
+            return true;
+            
+        } catch (PrinterException e) {
+            System.err.println("❌ Print error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
         }
     }
     
@@ -193,41 +262,6 @@ public class ReceiptPrinterUtil {
         sb.append("\n\n\n\n");
         
         return sb.toString();
-    }
-    
-    public static boolean print(String receiptText) {
-        return print(receiptText, null);
-    }
-    
-    public static boolean print(String receiptText, String printerName) {
-        try {
-            PrintService printer = findPrinter(printerName);
-            
-            if (printer == null) {
-                System.err.println("❌ No printer found! " +
-                    "Please connect a printer and try again.");
-                return false;
-            }
-            
-            System.out.println("🖨️ Printing to: " + printer.getName());
-            
-            PrinterJob job = PrinterJob.getPrinterJob();
-            job.setPrintService(printer);
-            job.setPrintable(new ReceiptPrintable(receiptText));
-            
-            PrintRequestAttributeSet attributes = new HashPrintRequestAttributeSet();
-            attributes.add(new Copies(1));
-            
-            job.print(attributes);
-            
-            System.out.println("✅ Receipt printed successfully!");
-            return true;
-            
-        } catch (PrinterException e) {
-            System.err.println("❌ Print error: " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
     }
     
     private static PrintService findPrinter(String printerName) {
@@ -336,7 +370,6 @@ class ReceiptPrintable implements Printable {
         Graphics2D g2d = (Graphics2D) graphics;
         g2d.setFont(RECEIPT_FONT);
         
-        // Use the imageable area to respect printer margins
         int x = (int) pageFormat.getImageableX() + 5;
         int y = (int) pageFormat.getImageableY() + 10;
         int lineHeight = g2d.getFontMetrics().getHeight();

@@ -6,6 +6,11 @@ import com.posapp.util.CurrencyUtil;
 import java.awt.*;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -15,7 +20,6 @@ public class ReceiptDialog extends JDialog {
     private final Sale sale;
 
     private static final Color CAFE_BROWN = new Color(101, 67, 33);
-    private static final Color CAFE_GREEN = new Color(46, 125, 50);
     private static final Color CAFE_GRAY = new Color(120, 120, 120);
     private static final Color LIGHT_GRAY = new Color(230, 230, 230);
 
@@ -201,8 +205,10 @@ public class ReceiptDialog extends JDialog {
         setContentPane(mainPanel);
     }
 
-    // ===== PRINTING =====
-    private void printReceipt() {
+    /**
+     * Generates the receipt text content
+     */
+    private String generateReceiptText() {
         StringBuilder sb = new StringBuilder();
         sb.append("    SIEM REAP CAFE    \n");
         sb.append(" 123 Main Street, Siem Reap \n");
@@ -254,20 +260,23 @@ public class ReceiptDialog extends JDialog {
         sb.append("==============================\n");
         sb.append("  Thank you! Please come again  \n");
 
-        final String receiptText = sb.toString();
+        return sb.toString();
+    }
+
+    // ===== PRINTING =====
+    private void printReceipt() {
+        final String receiptText = generateReceiptText();
 
         new Thread(() -> {
             try {
+                // First, save the receipt with invoice number as filename
+                saveReceiptToFile(receiptText);
+                
                 PrinterJob job = PrinterJob.getPrinterJob();
-
+                job.setJobName(sale.getInvoiceNumber());
+                
                 java.awt.print.PageFormat pf = job.defaultPage();
                 java.awt.print.Paper paper = pf.getPaper();
-
-                double leftMargin = 5;
-                double rightMargin = 5;
-                double topMargin = 5;
-                double bottomMargin = 5;
-
                 paper.setImageableArea(
                     0,
                     0,
@@ -298,17 +307,23 @@ public class ReceiptDialog extends JDialog {
                     return java.awt.print.Printable.PAGE_EXISTS;
                 }, pf);
 
+                // Show print dialog
                 boolean doPrint = job.printDialog();
                 if (doPrint) {
                     job.print();
                     SwingUtilities.invokeLater(() ->
-                            JOptionPane.showMessageDialog(this,
-                                    "Receipt printed successfully!",
+                            JOptionPane.showMessageDialog(ReceiptDialog.this,
+                                    "Receipt printed successfully!\nFile saved as: " + getReceiptFileName(),
                                     "Print", JOptionPane.INFORMATION_MESSAGE));
+                } else {
+                    SwingUtilities.invokeLater(() ->
+                            JOptionPane.showMessageDialog(ReceiptDialog.this,
+                                    "Receipt saved as: " + getReceiptFileName() + "\n(Print cancelled)",
+                                    "Save", JOptionPane.INFORMATION_MESSAGE));
                 }
             } catch (PrinterException e) {
                 SwingUtilities.invokeLater(() ->
-                        JOptionPane.showMessageDialog(this,
+                        JOptionPane.showMessageDialog(ReceiptDialog.this,
                                 "Print failed: " + e.getMessage(),
                                 "Print Error", JOptionPane.ERROR_MESSAGE));
             }
@@ -363,5 +378,70 @@ public class ReceiptDialog extends JDialog {
         sep.setForeground(LIGHT_GRAY);
         sep.setMaximumSize(new Dimension(RECEIPT_WIDTH, 1));
         return sep;
+    }
+
+    /**
+     * Generates the filename for the receipt with invoice number
+     * @return Filename with invoice number and .txt extension
+     */
+    private String getReceiptFileName() {
+        String invoiceNumber = sale.getInvoiceNumber() != null ? sale.getInvoiceNumber() : "receipt";
+        // Sanitize the invoice number to be filesystem safe
+        String sanitized = invoiceNumber.replaceAll("[^a-zA-Z0-9_.-]", "_");
+        // Return with .txt extension
+        return sanitized + ".txt";
+    }
+
+    /**
+     * Determines the save location for the receipt
+     * @return Path where the receipt should be saved
+     */
+    private Path determineSaveLocation() {
+        // Try D: drive first
+        Path dDrive = Paths.get("D:/");
+        if (Files.exists(dDrive) && Files.isWritable(dDrive)) {
+            return dDrive;
+        }
+        
+        // Fallback to Desktop
+        String userHome = System.getProperty("user.home");
+        Path desktop = Paths.get(userHome, "Desktop");
+        if (Files.exists(desktop) && Files.isWritable(desktop)) {
+            return desktop;
+        }
+        
+        // Ultimate fallback to user's home directory
+        return Paths.get(userHome);
+    }
+
+    /**
+     * Saves the receipt text to a file with invoice number as filename
+     * @param receiptText The receipt content to save
+     */
+    private void saveReceiptToFile(String receiptText) {
+        try {
+            // Determine the save location
+            final Path savePath = determineSaveLocation();
+            
+            // Create the full file path with invoice number as filename
+            final Path receiptFile = savePath.resolve(getReceiptFileName());
+            
+            // Write the receipt text to the file
+            Files.writeString(receiptFile, receiptText,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING);
+            
+            // Debug output
+            System.out.println("Receipt saved to: " + receiptFile.toString());
+            System.out.println("Invoice number as filename: " + sale.getInvoiceNumber());
+            
+        } catch (IOException ex) {
+            System.err.println("Failed to save receipt: " + ex.getMessage());
+            ex.printStackTrace();
+            SwingUtilities.invokeLater(() ->
+                    JOptionPane.showMessageDialog(ReceiptDialog.this,
+                            "Failed to save receipt: " + ex.getMessage(),
+                            "Save Error", JOptionPane.ERROR_MESSAGE));
+        }
     }
 }

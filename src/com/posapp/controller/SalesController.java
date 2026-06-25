@@ -189,7 +189,6 @@ public class SalesController {
         }
         
         Sale completedSale = saleDAO.save(currentSale);
-        printReceipt(completedSale);
         currentSale = createNewSale();
         
         return completedSale;
@@ -207,7 +206,6 @@ public class SalesController {
         currentSale.setAmountPaid(total);
         
         Sale completedSale = saleDAO.save(currentSale);
-        printReceipt(completedSale);
         currentSale = createNewSale();
         
         return completedSale;
@@ -241,8 +239,7 @@ public class SalesController {
             String receiptText = ReceiptPrinterUtil.formatReceipt(receiptData);
             
             new Thread(() -> {
-                boolean printed = ReceiptPrinterUtil.print(receiptText);
-                if (!printed) {
+                boolean printed = ReceiptPrinterUtil.print(receiptText, null);                if (!printed) {
                     System.err.println("Failed to print receipt. Please check printer connection.");
                 }
             }).start();
