@@ -411,6 +411,39 @@ public class PostgresSaleDAO implements SaleDAO {
         }
     }
     
+    @Override
+    public List<Map<String, Object>> getPopularProductsByDateRange(
+            LocalDate startDate, LocalDate endDate, int limit) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        String sql = "SELECT si.product_name, SUM(si.quantity) as total_quantity, " +
+                     "SUM(si.total_price) as total_revenue " +
+                     "FROM sale_items si " +
+                     "JOIN sales s ON si.sale_id = s.id " +
+                     "WHERE s.sale_time >= ? AND s.sale_time < ? " +
+                     "AND s.status = 'completed' " +
+                     "GROUP BY si.product_name " +
+                     "ORDER BY total_quantity DESC " +
+                     "LIMIT ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setTimestamp(1, Timestamp.valueOf(startDate.atStartOfDay()));
+            stmt.setTimestamp(2, Timestamp.valueOf(endDate.plusDays(1).atStartOfDay()));
+            stmt.setInt(3, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> row = new HashMap<>();
+                    row.put("product_name",   rs.getString("product_name"));
+                    row.put("total_quantity",  rs.getInt("total_quantity"));
+                    row.put("total_revenue",   rs.getBigDecimal("total_revenue"));
+                    results.add(row);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error: " + e.getMessage());
+        }
+        return results;
+    }
     private String getNextInvoiceNumberWithConnection(Connection conn) throws SQLException {
         String sql = "SELECT nextval('invoice_seq')";
         try (PreparedStatement stmt = conn.prepareStatement(sql);

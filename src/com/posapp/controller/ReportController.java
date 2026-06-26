@@ -3,7 +3,6 @@ package com.posapp.controller;
 import com.posapp.dao.ProductDAO;
 import com.posapp.dao.SaleDAO;
 import com.posapp.model.Sale;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -82,5 +81,21 @@ public class ReportController {
     
     public int getProductCount() {
         return productDAO.countActive();
+    }
+
+    // ── ADD these methods to your existing ReportController.java ─────────────────
+// Place them after your existing getSalesByDateRange() method.
+// Also add this import at the top of ReportController.java if not already present:
+//   import java.util.List;   ← already there
+//   import java.util.Map;    ← already there
+//   import java.time.LocalDate; ← already there
+
+    /**
+     * Returns popular products (by qty sold) for any date range.
+     * Used by ExcelExportService for daily / monthly / yearly / custom exports.
+     */
+    public List<Map<String, Object>> getPopularProductsByDateRange(
+            LocalDate startDate, LocalDate endDate, int limit) {
+        return saleDAO.getPopularProductsByDateRange(startDate, endDate, limit);
     }
 }

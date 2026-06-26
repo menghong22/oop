@@ -20,6 +20,7 @@ public interface SaleDAO {
     BigDecimal getTotalByDate(LocalDate date);
     int countToday();
     List<Map<String, Object>> getPopularProducts(int limit);
+    List<Map<String, Object>> getPopularProductsByDateRange(LocalDate startDate, LocalDate endDate, int limit); // NEW
     List<Map<String, Object>> getHourlySalesToday();
     List<Map<String, Object>> getPaymentMethodStats();
     void voidSale(Integer saleId);
