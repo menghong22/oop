@@ -1,0 +1,11 @@
+{
+  "autoExecuteCommands": [
+    "./run.sh"
+  ],
+  "environments": {
+    "local": {
+      "buildCommand": "./run.sh",
+      "testCommand": ""
+    }
+  }
+}
